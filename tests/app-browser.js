@@ -51,7 +51,7 @@ assert.equal(await reps.count(), 8);
 await reps.nth(0).locator("[data-f=time]").fill("0:44");
 await reps.nth(0).locator("[data-f=hr]").fill("172");
 await page.waitForTimeout(700);
-console.log("rep1 pace:", await reps.nth(0).locator("[data-pace]").textContent());
+console.log("rep1 pace:", await reps.nth(0).locator("[data-f=pace]").inputValue());
 await page.screenshot({ path: "/tmp/shots/run.png", fullPage: true });
 // week stepper to week 3 (4 x 3 min, time based)
 await page.click('[data-wk="-1"]'); await page.click('[data-day="Tuesday"]');
@@ -59,8 +59,14 @@ const tr = page.locator('[data-section="work-interval-repetition-run"] .sets.rep
 console.log("w3 reps:", await tr.count(), await page.textContent(".date"));
 await tr.nth(0).locator("[data-f=distance]").fill("0.4");
 await page.waitForTimeout(700);
-console.log("w3 rep1 pace:", await tr.nth(0).locator("[data-pace]").textContent());
+console.log("w3 rep1 pace:", await tr.nth(0).locator("[data-f=pace]").inputValue());
 await page.screenshot({ path: "/tmp/shots/run2.png", fullPage: true });
+// type a pace, distance fills in; type a distance, pace fills in
+await tr.nth(1).locator("[data-f=pace]").fill("7:30");
+await page.waitForTimeout(700);
+console.log("pace->distance:", await tr.nth(1).locator("[data-f=distance]").inputValue());
+assert.equal(await tr.nth(1).locator("[data-f=distance]").inputValue(), "0.40");
+assert.equal(await tr.nth(0).locator("[data-f=pace]").inputValue(), "7:30");
 assert.equal(await page.locator('[data-tab="Plan"]').count(), 0);
 // Settings
 await page.click('[data-tab="Settings"]');

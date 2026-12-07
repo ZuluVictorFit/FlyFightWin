@@ -56,13 +56,18 @@ function exerciseHtml(s, e) {
     const k = runKind(e), plan = L.runPlan(e);
     const fld = (f, label, val, ph, mode = "decimal") => `<label class="f">${label}<input inputmode="${mode}" data-f="${f}" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></label>`;
     const po = `<div><span class="f">Pace /mi</span><output class="po" data-pace>–</output></div>`;
+    const pin = (v, kk) => {
+      const sec = kk === "reps-dist" ? L.parseClock(v.time || "") : plan.timed, d = kk === "reps-dist" ? plan.meters : Number(v.distance);
+      const pc = sec && d > 0 ? L.pacePerMile(sec, d, kk === "reps-dist" || plan.timed <= 120 ? "m" : "mi") : null;
+      return `<label class="f">Pace /mi<input inputmode="numeric" data-f="pace" value="${pc ? C.clock(pc) : ""}" placeholder="m:ss"></label>`;
+    };
     const rows = [];
     if (k === "reps-dist" || k === "reps-time") {
       const small = k === "reps-time" && plan.timed <= 120;
       for (let i = 0; i < e.sets; i++) {
         const v = L.valuesOf(store, s, e, i);
         const first = k === "reps-dist" ? fld("time", "Time", v.time, "m:ss", "numeric") : fld("distance", small ? "Distance (m)" : "Distance (mi)", v.distance, "");
-        rows.push(`<div class="sets rep" data-ex="${esc(e.id)}" data-set="${i}" data-kind="${k}"><span class="n">${i + 1}</span>${first}${po}${fld("hr", "HR", v.hr, "", "numeric")}</div>`);
+        rows.push(`<div class="sets rep" data-ex="${esc(e.id)}" data-set="${i}" data-kind="${k}"><span class="n">${i + 1}</span>${first}${pin(v, k)}${fld("hr", "HR", v.hr, "", "numeric")}</div>`);
       }
     } else {
       const v = L.valuesOf(store, s, e, 0);
@@ -159,6 +164,17 @@ function readRow(row) {
   row.closest("section,div.sets") && row.querySelectorAll("[data-f]").forEach((i) => (v[i.dataset.f] = i.value.trim()));
   return v;
 }
+function applyPace(row) {
+  const s = session(), e = s.exercises.find((x) => x.id === row.dataset.ex), plan = L.runPlan(e), k = row.dataset.kind;
+  const pace = L.parseClock(row.querySelector("[data-f=pace]").value);
+  if (!pace) return;
+  const miles = k === "reps-dist" ? plan.meters / 1609.34 : null;
+  if (k === "reps-dist") row.querySelector("[data-f=time]").value = L.toClock(pace * miles);
+  else {
+    const m = plan.timed / pace;
+    row.querySelector("[data-f=distance]").value = plan.timed <= 120 ? String(Math.round(m * 1609.34)) : m.toFixed(2);
+  }
+}
 function refreshDerived() {
   const s = plannedSession() && session();
   if (!s || st.tab !== "Today") return;
@@ -177,7 +193,9 @@ function refreshDerived() {
     else if (k === "trial") { sec = L.parseClock(v.time || ""); dist = 2; unit = "mi"; }
     else { sec = L.parseClock(v.time || ""); dist = Number(v.distance); unit = plan.unit; }
     const pace = sec && dist > 0 ? L.pacePerMile(sec, dist, unit) : null;
-    out.textContent = pace ? C.clock(pace) : "–";
+    if (out) out.textContent = pace ? C.clock(pace) : "–";
+    const pin = row.querySelector("[data-f=pace]");
+    if (pin && document.activeElement !== pin) pin.value = pace ? C.clock(pace) : "";
   });
 }
 function saveRow(row) {
@@ -224,6 +242,7 @@ function wire() {
   app.addEventListener("input", (ev) => {
     const row = ev.target.closest("[data-set]");
     if (!row || !ev.target.dataset.f) return;
+    if (ev.target.dataset.f === "pace") applyPace(row);
     refreshDerived();
     clearTimeout(timers.get(row));
     timers.set(row, setTimeout(() => { timers.delete(row); saveRow(row); }, 350));
