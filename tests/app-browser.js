@@ -68,6 +68,24 @@ console.log("pace->distance:", await tr.nth(1).locator("[data-f=distance]").inpu
 assert.equal(await tr.nth(1).locator("[data-f=distance]").inputValue(), "0.40");
 assert.equal(await tr.nth(0).locator("[data-f=pace]").inputValue(), "7:30");
 assert.equal(await page.locator('[data-tab="Plan"]').count(), 0);
+// carry weight across sets (accessory with tracking turned on)
+await page.click('[data-tab="Settings"]');
+await page.locator('[data-group="upper"]').check();
+await page.click('[data-tab="Today"]'); await page.click('[data-wk="1"]'); await page.click('[data-day="Monday"]');
+const inc = page.locator('[data-section="c1-incline-dumbbell-bench"] [data-set]');
+const n = await inc.count();
+await inc.nth(0).locator("[data-f=load]").fill("75");
+await page.waitForTimeout(800);
+for (let i = 0; i < n; i++) assert.equal(await inc.nth(i).locator("[data-f=load]").inputValue(), "75");
+await inc.nth(1).locator("[data-f=load]").fill("70");
+await page.waitForTimeout(800);
+assert.equal(await inc.nth(0).locator("[data-f=load]").inputValue(), "75");
+assert.equal(await inc.nth(n - 1).locator("[data-f=load]").inputValue(), "70");
+const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.exerciseId === "incline-dumbbell-bench" && r.sessionId.includes("w4-monday-z") && r.status === "done").map((r) => r.load));
+console.log("incline saved:", saved);
+assert.equal(saved.length, n);
+// Z press top set must NOT carry into back-offs
+assert.equal(await page.locator('[data-section="b-barbell-z-press"] [data-set="1"] [data-f=load]').inputValue(), "");
 // Settings
 await page.click('[data-tab="Settings"]');
 await page.screenshot({ path: "/tmp/shots/settings.png", fullPage: true });

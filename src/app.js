@@ -214,6 +214,27 @@ function saveRow(row) {
     notify(`Not saved: ${err.message}`, 8000);
   }
 }
+function schedule(row) {
+  clearTimeout(timers.get(row));
+  timers.set(row, setTimeout(() => { timers.delete(row); saveRow(row); }, 350));
+}
+// A weight typed on one set follows into later sets that are empty or still hold the old weight.
+function carryLoad(row, input) {
+  const old = input.dataset.prev ?? input.defaultValue;
+  input.dataset.prev = input.value;
+  const e = session().exercises.find((x) => x.id === row.dataset.ex);
+  if (!e || e.top || e.kind === "run") return;
+  const sec = row.closest("section");
+  for (const r of sec.querySelectorAll("[data-set]")) {
+    if (Number(r.dataset.set) <= Number(row.dataset.set)) continue;
+    const li = r.querySelector("[data-f=load]");
+    if (li && li.value === old) {
+      li.value = input.value;
+      li.dataset.prev = input.value;
+      schedule(r);
+    }
+  }
+}
 function flush() {
   for (const [row, t] of timers) { clearTimeout(t); saveRow(row); }
   timers.clear();
@@ -243,9 +264,9 @@ function wire() {
     const row = ev.target.closest("[data-set]");
     if (!row || !ev.target.dataset.f) return;
     if (ev.target.dataset.f === "pace") applyPace(row);
+    if (ev.target.dataset.f === "load") carryLoad(row, ev.target);
     refreshDerived();
-    clearTimeout(timers.get(row));
-    timers.set(row, setTimeout(() => { timers.delete(row); saveRow(row); }, 350));
+    schedule(row);
   });
   app.addEventListener("change", (ev) => {
     const t = ev.target;
