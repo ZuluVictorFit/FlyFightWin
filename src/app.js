@@ -105,7 +105,7 @@ function renderToday() {
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
   ${warm.length ? `<details><summary>Warm-up · ${warm.length}</summary><ul>${warm.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : ""}
   ${work.map((e) => exerciseHtml(s, e)).join("")}
-  ${s.note ? `<details><summary>Session note</summary><p class="muted" style="padding-bottom:12px">${esc(s.note)}</p></details>` : ""}`;
+  ${s.note && /optional/i.test(s.note) ? `<p class="hint" style="margin-top:14px">${esc(s.note)}</p>` : ""}`;
 }
 function renderProgress() {
   const mine = store.records.filter((r) => r.type === "set" && r.athlete === st.athlete && r.status === "done");
