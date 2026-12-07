@@ -10,7 +10,7 @@ import {
 import * as M from "../src/model.js";
 import * as C from "../src/calculations.js";
 const p = JSON.parse(
-  fs.readFileSync(new URL("../data/program.json", import.meta.url)),
+  fs.readFileSync(new URL("../data/archive/athletic-strength-8-v1.json", import.meta.url)),
 );
 const session = (program, a = "h", w = 1, d = "Monday") =>
   program.sessions.find((s) => s.week === w && s.day === d && s.athlete === a);

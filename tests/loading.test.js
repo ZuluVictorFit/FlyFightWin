@@ -6,7 +6,7 @@ import * as M from "../src/model.js";
 import * as C from "../src/calculations.js";
 import { RTS, rtsPercent, rtsEstimate } from "../src/rts.js";
 const p = JSON.parse(
-  fs.readFileSync(new URL("../data/program.json", import.meta.url)),
+  fs.readFileSync(new URL("../data/archive/athletic-strength-8-v1.json", import.meta.url)),
 );
 const main = (week = 2) =>
   p.sessions

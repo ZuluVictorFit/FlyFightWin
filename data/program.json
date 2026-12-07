@@ -1,9 +1,30 @@
 {
-  "id": "athletic-strength-8-v1",
+  "id": "athletic-strength-8-v2",
   "blockId": "athletic-strength-8",
-  "version": 1,
+  "version": 2,
   "weeks": 8,
-  "changeHistory": [],
+  "changeHistory": [
+    {
+      "id": "w4-training-week-2026-12-07",
+      "approvalReference": "Coach (Zack) 2026-12-07: remove Week 4 reduction; Week 4 rebuilt as a normal training week. Weeks 5-8 unchanged.",
+      "baseProgramId": "athletic-strength-8-v1",
+      "programId": "athletic-strength-8-v2",
+      "targets": [
+        "athletic-strength-8:w4-monday-z",
+        "athletic-strength-8:w4-wednesday-z",
+        "athletic-strength-8:w4-friday-z",
+        "athletic-strength-8:w4-saturday-z",
+        "athletic-strength-8:w4-monday-h",
+        "athletic-strength-8:w4-wednesday-h",
+        "athletic-strength-8:w4-friday-h",
+        "athletic-strength-8:w4-saturday-h",
+        "athletic-strength-8:w4-tuesday-z",
+        "athletic-strength-8:w4-tuesday-h",
+        "athletic-strength-8:w4-thursday-z",
+        "athletic-strength-8:w4-thursday-h"
+      ]
+    }
+  ],
   "paceDefaults": {
     "z": {
       "value": 44.78627792342048,
@@ -76,7 +97,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -170,7 +191,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 5,
             "backSets": 3,
@@ -338,7 +359,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -410,7 +431,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -432,7 +453,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 5,
             "backSets": 3,
@@ -824,7 +845,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -896,7 +917,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -1061,7 +1082,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -1133,7 +1154,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -1276,7 +1297,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         },
         {
@@ -1333,7 +1354,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -1418,7 +1439,7 @@
             2
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -1443,7 +1464,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -1490,7 +1511,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -1512,7 +1533,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -1691,7 +1712,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -1716,7 +1737,7 @@
             5
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -1738,7 +1759,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -1760,7 +1781,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -1937,7 +1958,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -2031,7 +2052,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 5,
             "backSets": 3,
@@ -2199,7 +2220,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -2271,7 +2292,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -2293,7 +2314,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 5,
             "backSets": 3,
@@ -2685,7 +2706,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -2757,7 +2778,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 4,
             "backSets": 3,
@@ -2922,7 +2943,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -2994,7 +3015,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 4,
             "backSets": 3,
@@ -3137,7 +3158,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         },
         {
@@ -3194,7 +3215,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -3279,7 +3300,7 @@
             2
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -3351,7 +3372,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -3373,7 +3394,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -3577,7 +3598,7 @@
             5
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -3599,7 +3620,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -3621,7 +3642,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -3798,7 +3819,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -3892,7 +3913,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -4060,7 +4081,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -4132,7 +4153,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -4154,7 +4175,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -4546,7 +4567,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -4618,7 +4639,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -4783,7 +4804,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -4855,7 +4876,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -4998,7 +5019,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         },
         {
@@ -5055,7 +5076,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -5140,7 +5161,7 @@
             2
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -5212,7 +5233,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -5234,7 +5255,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -5438,7 +5459,7 @@
             5
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -5460,7 +5481,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -5482,7 +5503,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -5638,7 +5659,7 @@
       "restDay": false,
       "note": "C1/C2 and D1/D2 are paired. New Z press top load: use RPE, not a historical bench 3RM.",
       "sourcePage": 25,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "prep-easy-cardio",
@@ -5659,7 +5680,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -5740,10 +5761,10 @@
           "name": "Barbell Z press",
           "group": "B",
           "order": 4,
-          "sets": 3,
-          "setsText": "1 + 2",
-          "prescription": "Top 5 + 2x5",
-          "intensity": "Top RPE 6-7; back 85% top weight",
+          "sets": 4,
+          "setsText": "1 + 3",
+          "prescription": "Top 5 + 3x5",
+          "intensity": "Top RPE 8; back 88-90% top weight",
           "rest": "2-3 min",
           "warmup": false,
           "optional": false,
@@ -5753,14 +5774,14 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 8,
           "top": {
             "reps": 5,
-            "backSets": 2,
+            "backSets": 3,
             "backReps": 5,
             "backPercent": [
-              85,
-              85
+              88,
+              90
             ]
           }
         },
@@ -5772,7 +5793,7 @@
           "order": 5,
           "sets": 3,
           "setsText": "3",
-          "prescription": "8 reps",
+          "prescription": "8-10 reps",
           "intensity": "2 RIR",
           "rest": "Pair C: 90 sec",
           "warmup": false,
@@ -5783,7 +5804,7 @@
           "kind": "strength",
           "repRange": [
             8,
-            8
+            10
           ],
           "rir": 2,
           "rpeCap": null,
@@ -5797,7 +5818,7 @@
           "order": 6,
           "sets": 3,
           "setsText": "3",
-          "prescription": "6 reps",
+          "prescription": "7-8 reps",
           "intensity": "2 RIR",
           "rest": "Pair C: 90 sec",
           "warmup": false,
@@ -5807,8 +5828,8 @@
           "device": false,
           "kind": "strength",
           "repRange": [
-            6,
-            6
+            7,
+            8
           ],
           "rir": 2,
           "rpeCap": null,
@@ -5847,7 +5868,7 @@
           "order": 8,
           "sets": 3,
           "setsText": "3",
-          "prescription": "8 reps",
+          "prescription": "10 reps",
           "intensity": "Controlled",
           "rest": "Pair D: 75 sec",
           "warmup": false,
@@ -5857,8 +5878,8 @@
           "device": false,
           "kind": "strength",
           "repRange": [
-            8,
-            8
+            10,
+            10
           ],
           "rir": null,
           "rpeCap": null,
@@ -5872,7 +5893,7 @@
           "order": 9,
           "sets": 3,
           "setsText": "3",
-          "prescription": "10 reps",
+          "prescription": "12-15 reps",
           "intensity": "3 RIR",
           "rest": "60 sec",
           "warmup": false,
@@ -5882,14 +5903,15 @@
           "device": false,
           "kind": "strength",
           "repRange": [
-            10,
-            10
+            12,
+            15
           ],
           "rir": 3,
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-monday-h",
@@ -5900,7 +5922,7 @@
       "restDay": false,
       "note": "C1/C2 and D1/D2 are paired. New Z press top load: use RPE, not a historical bench 3RM.",
       "sourcePage": 25,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "prep-easy-cardio",
@@ -5921,7 +5943,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -5993,7 +6015,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -6002,10 +6024,10 @@
           "name": "Barbell Z press",
           "group": "B",
           "order": 4,
-          "sets": 3,
-          "setsText": "1 + 2",
-          "prescription": "Top 5 + 2x5",
-          "intensity": "Top RPE 6-7; back 85% top weight",
+          "sets": 4,
+          "setsText": "1 + 3",
+          "prescription": "Top 5 + 3x5",
+          "intensity": "Top RPE 8; back 88-90% top weight",
           "rest": "2-3 min",
           "warmup": false,
           "optional": false,
@@ -6015,14 +6037,14 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 8,
           "top": {
             "reps": 5,
-            "backSets": 2,
+            "backSets": 3,
             "backReps": 5,
             "backPercent": [
-              85,
-              85
+              88,
+              90
             ]
           }
         },
@@ -6034,7 +6056,7 @@
           "order": 5,
           "sets": 3,
           "setsText": "3",
-          "prescription": "8 reps",
+          "prescription": "8-10 reps",
           "intensity": "2 RIR",
           "rest": "Pair C: 90 sec",
           "warmup": false,
@@ -6045,7 +6067,7 @@
           "kind": "strength",
           "repRange": [
             8,
-            8
+            10
           ],
           "rir": 2,
           "rpeCap": null,
@@ -6059,7 +6081,7 @@
           "order": 6,
           "sets": 3,
           "setsText": "3",
-          "prescription": "6 reps",
+          "prescription": "7-8 reps",
           "intensity": "2 RIR",
           "rest": "Pair C: 90 sec",
           "warmup": false,
@@ -6069,8 +6091,8 @@
           "device": false,
           "kind": "strength",
           "repRange": [
-            6,
-            6
+            7,
+            8
           ],
           "rir": 2,
           "rpeCap": null,
@@ -6109,7 +6131,7 @@
           "order": 8,
           "sets": 3,
           "setsText": "3",
-          "prescription": "8 reps",
+          "prescription": "10 reps",
           "intensity": "Controlled",
           "rest": "Pair D: 75 sec",
           "warmup": false,
@@ -6119,8 +6141,8 @@
           "device": false,
           "kind": "strength",
           "repRange": [
-            8,
-            8
+            10,
+            10
           ],
           "rir": null,
           "rpeCap": null,
@@ -6134,7 +6156,7 @@
           "order": 9,
           "sets": 3,
           "setsText": "3",
-          "prescription": "6 reps",
+          "prescription": "8-12 reps",
           "intensity": "3 RIR",
           "rest": "60 sec",
           "warmup": false,
@@ -6144,14 +6166,15 @@
           "device": false,
           "kind": "strength",
           "repRange": [
-            6,
-            6
+            8,
+            12
           ],
           "rir": 3,
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-tuesday-z",
@@ -6162,7 +6185,7 @@
       "restDay": false,
       "note": "E=easy; T=threshold; I=controlled VO2 interval; R=fast/relaxed. Pace follows latest valid VDOT.",
       "sourcePage": 26,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "wu-easy-running",
@@ -6214,9 +6237,9 @@
           "name": "Interval / repetition run",
           "group": "WORK",
           "order": 2,
-          "sets": 6,
-          "setsText": "6",
-          "prescription": "6 x 200 m",
+          "sets": 8,
+          "setsText": "8",
+          "prescription": "8 x 200 m",
           "intensity": "R (fast, relaxed)",
           "rest": "200 m walk/jog",
           "warmup": false,
@@ -6252,7 +6275,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-tuesday-h",
@@ -6263,7 +6287,7 @@
       "restDay": false,
       "note": "E=easy; T=threshold; I=controlled VO2 interval; R=fast/relaxed. Pace follows latest valid VDOT.",
       "sourcePage": 26,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "wu-easy-running",
@@ -6315,11 +6339,11 @@
           "name": "Interval / repetition run",
           "group": "WORK",
           "order": 2,
-          "sets": 6,
-          "setsText": "6",
-          "prescription": "6 x 20 sec",
-          "intensity": "Fast, relaxed strides",
-          "rest": "100 sec walk/jog",
+          "sets": 8,
+          "setsText": "8",
+          "prescription": "8 x 40 sec",
+          "intensity": "Fast, relaxed (R effort)",
+          "rest": "2 min walk/jog",
           "warmup": false,
           "optional": false,
           "unilateral": false,
@@ -6353,7 +6377,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-wednesday-z",
@@ -6364,7 +6389,7 @@
       "restDay": false,
       "note": "E* and F* are optional. Only add if recovered; 3 working sets each. Sled is a light primer.",
       "sourcePage": 27,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "prep-easy-cardio-leg-swings-ankle-rocks",
@@ -6396,7 +6421,7 @@
           "order": 1,
           "sets": 3,
           "setsText": "3",
-          "prescription": "12 yd",
+          "prescription": "15 yd",
           "intensity": "RPE 5-6; primer only",
           "rest": "60-75 sec",
           "warmup": false,
@@ -6407,7 +6432,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -6466,10 +6491,10 @@
           "name": "Reverse SSB squat",
           "group": "C",
           "order": 4,
-          "sets": 3,
-          "setsText": "1 + 2",
-          "prescription": "Top 4 + 2x5",
-          "intensity": "Top RPE 6-7; back 85% top weight",
+          "sets": 4,
+          "setsText": "1 + 3",
+          "prescription": "Top 4 + 3x5",
+          "intensity": "Top RPE 8; back 85-88% top weight",
           "rest": "3 min",
           "warmup": false,
           "optional": false,
@@ -6479,14 +6504,14 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 8,
           "top": {
             "reps": 4,
-            "backSets": 2,
+            "backSets": 3,
             "backReps": 5,
             "backPercent": [
               85,
-              85
+              88
             ]
           }
         },
@@ -6590,7 +6615,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-wednesday-h",
@@ -6601,7 +6627,7 @@
       "restDay": false,
       "note": "E* and F* are optional. Only add if recovered; 3 working sets each. Sled is a light primer.",
       "sourcePage": 27,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "prep-easy-cardio-leg-swings-ankle-rocks",
@@ -6633,7 +6659,7 @@
           "order": 1,
           "sets": 3,
           "setsText": "3",
-          "prescription": "4 out-and-back sequences",
+          "prescription": "5 out-and-back sequences",
           "intensity": "RPE 5-6; short controlled steps",
           "rest": "60-75 sec",
           "warmup": false,
@@ -6644,7 +6670,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -6703,10 +6729,10 @@
           "name": "Front squat",
           "group": "C",
           "order": 4,
-          "sets": 3,
-          "setsText": "1 + 2",
-          "prescription": "Top 4 + 2x5",
-          "intensity": "Top RPE 6-7; back 85% top weight",
+          "sets": 4,
+          "setsText": "1 + 3",
+          "prescription": "Top 4 + 3x5",
+          "intensity": "Top RPE 8; back 85-88% top weight",
           "rest": "3 min",
           "warmup": false,
           "optional": false,
@@ -6716,14 +6742,14 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 8,
           "top": {
             "reps": 4,
-            "backSets": 2,
+            "backSets": 3,
             "backReps": 5,
             "backPercent": [
               85,
-              85
+              88
             ]
           }
         },
@@ -6827,7 +6853,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-thursday-z",
@@ -6838,7 +6865,7 @@
       "restDay": false,
       "note": "E pace is conversational. Strides are relaxed and technically clean, not sprints.",
       "sourcePage": 28,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "run-easy-running",
@@ -6848,7 +6875,7 @@
           "order": 0,
           "sets": 1,
           "setsText": "1",
-          "prescription": "30 min",
+          "prescription": "40 min",
           "intensity": "E; conversational (RPE 3-4)",
           "rest": "-",
           "warmup": false,
@@ -6859,10 +6886,33 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
+          "top": null
+        },
+        {
+          "id": "fin-relaxed-strides",
+          "exerciseId": "relaxed-strides",
+          "name": "Relaxed strides",
+          "group": "FIN",
+          "order": 1,
+          "sets": 4,
+          "setsText": "4",
+          "prescription": "20 sec",
+          "intensity": "Fast but relaxed",
+          "rest": "60 sec easy",
+          "warmup": false,
+          "optional": false,
+          "unilateral": false,
+          "loadUnit": "lb total",
+          "device": false,
+          "kind": "run",
+          "repRange": null,
+          "rir": null,
+          "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-thursday-h",
@@ -6873,7 +6923,7 @@
       "restDay": false,
       "note": "E pace is conversational. Strides are relaxed and technically clean, not sprints.",
       "sourcePage": 28,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "run-easy-running",
@@ -6883,7 +6933,7 @@
           "order": 0,
           "sets": 1,
           "setsText": "1",
-          "prescription": "30 min",
+          "prescription": "36 min",
           "intensity": "E; conversational (RPE 3-4)",
           "rest": "-",
           "warmup": false,
@@ -6894,10 +6944,11 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-friday-z",
@@ -6908,7 +6959,7 @@
       "restDay": false,
       "note": "Sled work and sandbag carry are separate efforts. VOLTRA sled displays simulated distance/weight.",
       "sourcePage": 29,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "prep-easy-movement-hips-shoulders",
@@ -6963,10 +7014,10 @@
           "name": "Hang power clean",
           "group": "A",
           "order": 2,
-          "sets": 3,
-          "setsText": "3",
+          "sets": 5,
+          "setsText": "5",
           "prescription": "2 reps",
-          "intensity": "RPE 6; crisp catches",
+          "intensity": "RPE 7; crisp catches",
           "rest": "2 min",
           "warmup": false,
           "optional": false,
@@ -6979,7 +7030,7 @@
             2
           ],
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -6988,10 +7039,10 @@
           "name": "Push press",
           "group": "B",
           "order": 3,
-          "sets": 3,
-          "setsText": "3",
+          "sets": 4,
+          "setsText": "4",
           "prescription": "3 reps",
-          "intensity": "RPE 6; fast",
+          "intensity": "RPE 7.5; fast",
           "rest": "2 min",
           "warmup": false,
           "optional": false,
@@ -7004,7 +7055,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 7.5,
           "top": null
         },
         {
@@ -7015,7 +7066,7 @@
           "order": 4,
           "sets": 3,
           "setsText": "3",
-          "prescription": "4 reps",
+          "prescription": "5 reps",
           "intensity": "Max speed; full reset",
           "rest": "75 sec",
           "warmup": false,
@@ -7025,8 +7076,8 @@
           "device": false,
           "kind": "strength",
           "repRange": [
-            4,
-            4
+            5,
+            5
           ],
           "rir": null,
           "rpeCap": null,
@@ -7038,10 +7089,10 @@
           "name": "Sled push",
           "group": "D1",
           "order": 5,
-          "sets": 3,
-          "setsText": "3",
-          "prescription": "15 yd",
-          "intensity": "RPE 6; steady drive",
+          "sets": 4,
+          "setsText": "4",
+          "prescription": "20 yd",
+          "intensity": "RPE 7; steady drive",
           "rest": "90-120 sec",
           "warmup": false,
           "optional": false,
@@ -7051,7 +7102,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -7062,8 +7113,8 @@
           "order": 6,
           "sets": 3,
           "setsText": "3",
-          "prescription": "15 yd",
-          "intensity": "RPE 6; tall posture",
+          "prescription": "20 yd",
+          "intensity": "RPE 7-8; tall posture",
           "rest": "90-120 sec",
           "warmup": false,
           "optional": false,
@@ -7073,7 +7124,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -7134,7 +7185,7 @@
           "order": 9,
           "sets": 3,
           "setsText": "3",
-          "prescription": "20 sec; 12-14 reps",
+          "prescription": "20 sec; 14-16 reps",
           "intensity": "Smooth, submaximal",
           "rest": "40 sec",
           "warmup": false,
@@ -7148,7 +7199,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-friday-h",
@@ -7159,7 +7211,7 @@
       "restDay": false,
       "note": "Sled work and sandbag carry are separate efforts. VOLTRA sled displays simulated distance/weight.",
       "sourcePage": 29,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "prep-easy-movement-hips-shoulders",
@@ -7211,8 +7263,8 @@
           "name": "Low box jump",
           "group": "A",
           "order": 2,
-          "sets": 3,
-          "setsText": "3",
+          "sets": 4,
+          "setsText": "4",
           "prescription": "3 jumps",
           "intensity": "Max quality, complete reset",
           "rest": "90 sec",
@@ -7236,10 +7288,10 @@
           "name": "DB push press",
           "group": "B",
           "order": 3,
-          "sets": 3,
-          "setsText": "3",
+          "sets": 4,
+          "setsText": "4",
           "prescription": "3 reps",
-          "intensity": "RPE 6; fast",
+          "intensity": "RPE 7.5; fast",
           "rest": "2 min",
           "warmup": false,
           "optional": false,
@@ -7252,7 +7304,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 7.5,
           "top": null
         },
         {
@@ -7263,7 +7315,7 @@
           "order": 4,
           "sets": 3,
           "setsText": "3",
-          "prescription": "4 / side",
+          "prescription": "5 / side",
           "intensity": "Damper; RPE 6-7, fast",
           "rest": "75 sec",
           "warmup": false,
@@ -7273,11 +7325,11 @@
           "device": true,
           "kind": "strength",
           "repRange": [
-            4,
-            4
+            5,
+            5
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -7286,10 +7338,10 @@
           "name": "VOLTRA Sled Pull Mode",
           "group": "D1",
           "order": 5,
-          "sets": 3,
-          "setsText": "3",
-          "prescription": "12 yd simulated",
-          "intensity": "RPE 6; secure low anchor",
+          "sets": 4,
+          "setsText": "4",
+          "prescription": "15 yd simulated",
+          "intensity": "RPE 7; secure low anchor",
           "rest": "90-120 sec",
           "warmup": false,
           "optional": false,
@@ -7299,7 +7351,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -7310,8 +7362,8 @@
           "order": 6,
           "sets": 3,
           "setsText": "3",
-          "prescription": "15 yd",
-          "intensity": "RPE 6; tall posture",
+          "prescription": "20 yd",
+          "intensity": "RPE 7-8; tall posture",
           "rest": "90-120 sec",
           "warmup": false,
           "optional": false,
@@ -7321,7 +7373,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -7382,7 +7434,7 @@
           "order": 9,
           "sets": 3,
           "setsText": "3",
-          "prescription": "20 sec; 9-11 reps",
+          "prescription": "20 sec; 11-13 reps",
           "intensity": "Smooth, submaximal",
           "rest": "40 sec",
           "warmup": false,
@@ -7396,7 +7448,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-saturday-z",
@@ -7407,7 +7460,7 @@
       "restDay": false,
       "note": "Zack cap 6 miles; Hannah duration-based. No pace chasing on long runs.",
       "sourcePage": 30,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "run-long-easy-run",
@@ -7417,7 +7470,7 @@
           "order": 0,
           "sets": 1,
           "setsText": "1",
-          "prescription": "4.5 miles",
+          "prescription": "5.5 miles",
           "intensity": "E; comfortable and conversational",
           "rest": "Continuous",
           "warmup": false,
@@ -7431,7 +7484,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w4-saturday-h",
@@ -7442,7 +7496,7 @@
       "restDay": false,
       "note": "Zack cap 6 miles; Hannah duration-based. No pace chasing on long runs.",
       "sourcePage": 30,
-      "reduced": true,
+      "reduced": false,
       "exercises": [
         {
           "id": "run-long-easy-run",
@@ -7452,7 +7506,7 @@
           "order": 0,
           "sets": 1,
           "setsText": "1",
-          "prescription": "40 min",
+          "prescription": "50 min",
           "intensity": "E; comfortable and conversational",
           "rest": "Continuous",
           "warmup": false,
@@ -7466,7 +7520,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "w4-training-week-2026-12-07"
     },
     {
       "id": "athletic-strength-8:w5-monday-z",
@@ -7498,7 +7553,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -7592,7 +7647,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 4,
             "backSets": 3,
@@ -7760,7 +7815,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -7832,7 +7887,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -7854,7 +7909,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 4,
             "backSets": 3,
@@ -8246,7 +8301,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -8318,7 +8373,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -8483,7 +8538,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -8555,7 +8610,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -8698,7 +8753,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         },
         {
@@ -8755,7 +8810,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -8840,7 +8895,7 @@
             2
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -8865,7 +8920,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -8912,7 +8967,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -8934,7 +8989,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -9113,7 +9168,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -9138,7 +9193,7 @@
             5
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -9160,7 +9215,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -9182,7 +9237,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -9359,7 +9414,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -9453,7 +9508,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -9621,7 +9676,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -9693,7 +9748,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -9715,7 +9770,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -10107,7 +10162,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -10179,7 +10234,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -10344,7 +10399,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -10416,7 +10471,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -10559,7 +10614,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         },
         {
@@ -10616,7 +10671,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -10773,7 +10828,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -10795,7 +10850,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -10999,7 +11054,7 @@
             5
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -11021,7 +11076,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -11043,7 +11098,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -11220,7 +11275,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -11314,7 +11369,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -11482,7 +11537,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -11554,7 +11609,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -11576,7 +11631,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 3,
             "backSets": 3,
@@ -11968,7 +12023,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -12040,7 +12095,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 2,
             "backSets": 3,
@@ -12205,7 +12260,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -12277,7 +12332,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": {
             "reps": 2,
             "backSets": 3,
@@ -12420,7 +12475,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         },
         {
@@ -12477,7 +12532,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -12562,7 +12617,7 @@
             2
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -12634,7 +12689,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -12656,7 +12711,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -12860,7 +12915,7 @@
             5
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -12882,7 +12937,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -12904,7 +12959,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 8.0,
+          "rpeCap": 8,
           "top": null
         },
         {
@@ -13081,7 +13136,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -13175,7 +13230,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": {
             "reps": 4,
             "backSets": 2,
@@ -13343,7 +13398,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 3.0,
+          "rpeCap": 3,
           "top": null
         },
         {
@@ -13415,7 +13470,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -13437,7 +13492,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": {
             "reps": 4,
             "backSets": 2,
@@ -13829,7 +13884,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -13901,7 +13956,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": {
             "reps": 3,
             "backSets": 2,
@@ -14066,7 +14121,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -14138,7 +14193,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": {
             "reps": 3,
             "backSets": 2,
@@ -14281,7 +14336,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -14316,7 +14371,7 @@
           "kind": "run",
           "repRange": null,
           "rir": null,
-          "rpeCap": 4.0,
+          "rpeCap": 4,
           "top": null
         }
       ]
@@ -14401,7 +14456,7 @@
             2
           ],
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -14426,7 +14481,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -14473,7 +14528,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -14495,7 +14550,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -14674,7 +14729,7 @@
             3
           ],
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -14699,7 +14754,7 @@
             4
           ],
           "rir": null,
-          "rpeCap": 7.0,
+          "rpeCap": 7,
           "top": null
         },
         {
@@ -14721,7 +14776,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {
@@ -14743,7 +14798,7 @@
           "kind": "strength",
           "repRange": null,
           "rir": null,
-          "rpeCap": 6.0,
+          "rpeCap": 6,
           "top": null
         },
         {

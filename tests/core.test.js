@@ -5,7 +5,7 @@ import * as M from "../src/model.js";
 import * as C from "../src/calculations.js";
 import { validateProgram } from "../src/program.js";
 const program = JSON.parse(
-    fs.readFileSync(new URL("../data/program.json", import.meta.url)),
+    fs.readFileSync(new URL("../data/archive/athletic-strength-8-v1.json", import.meta.url)),
   ),
   s = (w, d, a = "z") =>
     program.sessions.find(
