@@ -18,7 +18,7 @@ assert.match(await page.textContent("#notice"), /Restored/);
 // Go to Week 4 Monday
 await page.evaluate(() => localStorage.removeItem("flyfightwin.resume"));
 await page.reload(); await page.waitForSelector("h1");
-console.log("title:", await page.textContent("h1"), "|", await page.textContent(".eyebrow"));
+console.log("title:", await page.textContent("h1"), "|", await page.textContent(".wk span"));
 // Only Z press and main tracked by default; check incline has no inputs
 assert.equal(await page.locator('[data-section="c1-incline-dumbbell-bench"] input').count(), 0);
 assert.ok(await page.locator('[data-section="b-barbell-z-press"] input').count() > 0);
@@ -46,14 +46,26 @@ await page.click('[data-day="Tuesday"]');
 console.log("tue:", await page.textContent("h1"));
 console.log(await page.locator(".pace").allTextContents());
 await page.screenshot({ path: "/tmp/shots/run.png", fullPage: true });
-const run = page.locator('[data-section="work-interval-repetition-run"] .sets');
-await run.locator("[data-f=time]").fill("0:44");
+const reps = page.locator('[data-section="work-interval-repetition-run"] .sets.rep');
+assert.equal(await reps.count(), 8);
+await reps.nth(0).locator("[data-f=time]").fill("0:44");
+await reps.nth(0).locator("[data-f=hr]").fill("172");
 await page.waitForTimeout(700);
-console.log("derived:", await page.locator('[data-section="work-interval-repetition-run"] [data-derived]').textContent());
+console.log("rep1 pace:", await reps.nth(0).locator("[data-pace]").textContent());
+await page.screenshot({ path: "/tmp/shots/run.png", fullPage: true });
+// week stepper to week 3 (4 x 3 min, time based)
+await page.click('[data-wk="-1"]'); await page.click('[data-day="Tuesday"]');
+const tr = page.locator('[data-section="work-interval-repetition-run"] .sets.rep');
+console.log("w3 reps:", await tr.count(), await page.textContent(".date"));
+await tr.nth(0).locator("[data-f=distance]").fill("0.4");
+await page.waitForTimeout(700);
+console.log("w3 rep1 pace:", await tr.nth(0).locator("[data-pace]").textContent());
+await page.screenshot({ path: "/tmp/shots/run2.png", fullPage: true });
+assert.equal(await page.locator('[data-tab="Plan"]').count(), 0);
 // Settings
 await page.click('[data-tab="Settings"]');
 await page.screenshot({ path: "/tmp/shots/settings.png", fullPage: true });
-await page.click('[data-tab="Plan"]'); await page.click('[data-tab="Progress"]');
+await page.click('[data-tab="Progress"]');
 await page.screenshot({ path: "/tmp/shots/progress.png", fullPage: true });
 // overflow check at 320
 await page.setViewportSize({ width: 320, height: 700 }); await page.click('[data-tab="Today"]');

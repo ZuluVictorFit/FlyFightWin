@@ -136,7 +136,7 @@ export function setRecord(store, program, s, e, slot, v, date, vdot) {
     r.averageHr = num(v.hr);
     r.averagePaceSecondsPerMile = r.seconds && r.distance ? pacePerMile(r.seconds, r.distance, r.distanceUnit) : null;
     if (r.seconds) r.elapsedTimeSource = "recorded";
-    if (!(r.seconds > 0 || r.distance > 0)) return null;
+    if (plan.trial ? !(r.seconds > 0 || r.averageHr > 0) : !(r.seconds > 0 || r.distance > 0 || r.averageHr > 0)) return null;
     return r;
   }
   r.load = num(v.load);

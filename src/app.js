@@ -7,7 +7,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const NAMES = { z: "Zack", h: "Hannah" };
-const TABS = ["Today", "Plan", "Progress", "Settings"];
+const TABS = ["Today", "Progress", "Settings"];
 const RESUME = "flyfightwin.resume";
 let program, store, expected;
 let st = { athlete: "z", tab: "Today", week: 1, day: "Monday" };
@@ -44,7 +44,8 @@ function lastTop(e, s) {
 function runKind(e) {
   const plan = L.runPlan(e);
   if (plan.trial) return "trial";
-  if (plan.unit === "m" && plan.meters && plan.meters < 1500 && e.sets > 1) return "reps";
+  if (e.sets > 1 && plan.meters && plan.unit === "m") return "reps-dist";
+  if (e.sets > 1 && plan.timed) return "reps-time";
   return "run";
 }
 function exerciseHtml(s, e) {
@@ -52,13 +53,25 @@ function exerciseHtml(s, e) {
   const pace = e.kind === "run" ? L.paceLine(vdot(), e) : "";
   let body = "";
   if (tracked && e.kind === "run") {
-    const v = L.valuesOf(store, s, e, 0), k = runKind(e), plan = L.runPlan(e);
-    const dist = k === "run"
-      ? `<label class="f">Distance (${plan.unit})<input inputmode="decimal" data-f="distance" value="${esc(v.distance ?? "")}" placeholder="${plan.meters ? (plan.unit === "m" ? plan.meters : (plan.meters / 1609.34).toFixed(1)) : ""}"></label>`
-      : "";
-    const time = `<label class="f">${k === "reps" ? "Avg rep time" : k === "trial" ? "Time" : "Time"} (m:ss)<input inputmode="numeric" data-f="time" value="${esc(v.time ?? "")}" placeholder="m:ss"></label>`;
-    const hr = k === "run" ? `<label class="f">Avg HR<input inputmode="numeric" data-f="hr" value="${esc(v.hr ?? "")}" placeholder="opt."></label>` : "";
-    body = `<div class="sets run" data-ex="${esc(e.id)}" data-set="0" data-kind="${k}">${dist}${time}${hr}</div><p class="derived" data-derived></p>`;
+    const k = runKind(e), plan = L.runPlan(e);
+    const fld = (f, label, val, ph, mode = "decimal") => `<label class="f">${label}<input inputmode="${mode}" data-f="${f}" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></label>`;
+    const po = `<div><span class="f">Pace /mi</span><output class="po" data-pace>–</output></div>`;
+    const rows = [];
+    if (k === "reps-dist" || k === "reps-time") {
+      const small = k === "reps-time" && plan.timed <= 120;
+      for (let i = 0; i < e.sets; i++) {
+        const v = L.valuesOf(store, s, e, i);
+        const first = k === "reps-dist" ? fld("time", "Time", v.time, "m:ss", "numeric") : fld("distance", small ? "Distance (m)" : "Distance (mi)", v.distance, "");
+        rows.push(`<div class="sets rep" data-ex="${esc(e.id)}" data-set="${i}" data-kind="${k}"><span class="n">${i + 1}</span>${first}${po}${fld("hr", "HR", v.hr, "", "numeric")}</div>`);
+      }
+    } else {
+      const v = L.valuesOf(store, s, e, 0);
+      const cells = k === "trial"
+        ? [fld("time", "2-mile time", v.time, "m:ss", "numeric"), po, fld("hr", "HR", v.hr, "", "numeric")]
+        : [fld("distance", `Distance (${plan.unit})`, v.distance, plan.meters && plan.unit === "mi" ? (plan.meters / 1609.34).toFixed(1) : ""), fld("time", "Time", v.time, "m:ss", "numeric"), po, fld("hr", "HR", v.hr, "", "numeric")];
+      rows.push(`<div class="sets ${k === "trial" ? "" : "run4"}" style="${k === "trial" ? "grid-template-columns:1fr 1fr 1fr" : ""}" data-ex="${esc(e.id)}" data-set="0" data-kind="${k}">${cells.join("")}</div>`);
+    }
+    body = rows.join("");
   } else if (tracked) {
     const unit = e.loadUnit === "lb per hand" ? "lb/hand" : e.loadUnit === "lb added / assistance" ? "lb +/−" : "lb";
     const rows = [];
@@ -82,20 +95,12 @@ function renderToday() {
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
     : "";
-  return `<div class="top"><p class="eyebrow">Week ${s.week} · ${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</p><button class="who" data-act="who">${NAMES[st.athlete]}</button></div>
-  <h1>${esc(s.title)}</h1><div class="days">${dayBtns}</div>${empty}
+  return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= 8 ? "disabled" : ""}>›</button></div><button class="who" data-act="who">${NAMES[st.athlete]}</button></div>
+  <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p><h1>${esc(s.title)}</h1>${empty}
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
   ${warm.length ? `<details><summary>Warm-up · ${warm.length}</summary><ul>${warm.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : ""}
   ${work.map((e) => exerciseHtml(s, e)).join("")}
   ${s.note ? `<details><summary>Session note</summary><p class="muted" style="padding-bottom:12px">${esc(s.note)}</p></details>` : ""}`;
-}
-function renderPlan() {
-  let h = `<p class="eyebrow">Program</p><h1>Plan</h1>`;
-  for (let w = 1; w <= 8; w++) {
-    const ss = program.sessions.filter((s) => s.week === w && s.athlete === st.athlete && !s.restDay);
-    h += `<details ${w === st.week ? "open" : ""}><summary>Week ${w}</summary>${ss.map((s) => `<div class="row"><button class="go" data-go="${w}|${s.day}">${s.day.slice(0, 3)} · ${esc(s.title)}</button></div>`).join("")}</details>`;
-  }
-  return h;
 }
 function renderProgress() {
   const mine = store.records.filter((r) => r.type === "set" && r.athlete === st.athlete && r.status === "done");
@@ -143,7 +148,7 @@ function renderSettings() {
   <p style="margin-top:20px"><a href="legacy.html">Old version</a> · <a href="kitchen.html">Nutrition</a></p>`;
 }
 function render() {
-  const v = { Today: renderToday, Plan: renderPlan, Progress: renderProgress, Settings: renderSettings }[st.tab]();
+  const v = { Today: renderToday, Progress: renderProgress, Settings: renderSettings }[st.tab]();
   $("#app").innerHTML = v;
   $("#tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" ${t === st.tab ? 'aria-current="true"' : ""}>${t}</button>`).join("");
   refreshDerived();
@@ -163,13 +168,16 @@ function refreshDerived() {
     const r = top > 0 ? C.backoff(top, e, step(e)) : null;
     p.textContent = r ? `Back-offs ${[...new Set(r)].join("–")} lb` : `Back-offs ${e.top.backPercent.join("–")}% of top set`;
   });
-  document.querySelectorAll('.sets[data-kind]').forEach((row) => {
-    const e = s.exercises.find((x) => x.id === row.dataset.ex), p = row.parentElement.querySelector("[data-derived]");
-    const v = readRow(row), sec = L.parseClock(v.time || ""), plan = L.runPlan(e);
-    const dist = row.dataset.kind === "run" ? Number(v.distance) : row.dataset.kind === "trial" ? 2 : plan.meters;
-    const unit = row.dataset.kind === "run" ? plan.unit : row.dataset.kind === "trial" ? "mi" : "m";
+  document.querySelectorAll(".sets[data-kind]").forEach((row) => {
+    const e = s.exercises.find((x) => x.id === row.dataset.ex), out = row.querySelector("[data-pace]");
+    const v = readRow(row), plan = L.runPlan(e), k = row.dataset.kind;
+    let sec, dist, unit;
+    if (k === "reps-time") { sec = plan.timed; dist = Number(v.distance); unit = plan.timed <= 120 ? "m" : "mi"; }
+    else if (k === "reps-dist") { sec = L.parseClock(v.time || ""); dist = plan.meters; unit = "m"; }
+    else if (k === "trial") { sec = L.parseClock(v.time || ""); dist = 2; unit = "mi"; }
+    else { sec = L.parseClock(v.time || ""); dist = Number(v.distance); unit = plan.unit; }
     const pace = sec && dist > 0 ? L.pacePerMile(sec, dist, unit) : null;
-    p.textContent = pace ? `Average pace ${C.clock(pace)} /mi` : "";
+    out.textContent = pace ? C.clock(pace) : "–";
   });
 }
 function saveRow(row) {
@@ -177,8 +185,10 @@ function saveRow(row) {
   const v = readRow(row);
   if (e.kind === "run") {
     const k = row.dataset.kind;
-    if (k === "reps") { v.distance = L.runPlan(e).meters; v.unit = "m"; }
-    if (k === "run") v.unit = L.runPlan(e).unit;
+    const plan = L.runPlan(e);
+    if (k === "reps-dist") { v.distance = plan.meters; v.unit = "m"; if (!v.time && !v.hr) v.distance = ""; }
+    else if (k === "reps-time") { v.unit = plan.timed <= 120 ? "m" : "mi"; v.time = v.distance ? L.toClock(plan.timed) : ""; }
+    else if (k === "run") v.unit = plan.unit;
   }
   try {
     commit(L.saveSet(store, program, s, e, Number(row.dataset.set), v, vdot()));
@@ -240,7 +250,7 @@ function wire() {
     if (!b) return;
     flush();
     if (b.dataset.day) { st.day = b.dataset.day; render(); window.scrollTo(0, 0); }
-    else if (b.dataset.go) { const [w, d] = b.dataset.go.split("|"); st.week = +w; st.day = d; st.tab = "Today"; render(); window.scrollTo(0, 0); }
+    else if (b.dataset.wk) { st.week = Math.min(8, Math.max(1, st.week + Number(b.dataset.wk))); render(); window.scrollTo(0, 0); }
     else if (b.dataset.act === "export") download(store, `flyfightwin-${st.athlete}-${L.today()}.json`);
     else if (b.dataset.act === "who") { st.tab = "Settings"; render(); }
   });
@@ -260,6 +270,7 @@ async function boot() {
   try { st = { ...st, ...JSON.parse(localStorage.getItem(RESUME) || "{}") }; } catch {}
   if (!localStorage.getItem(RESUME)) Object.assign(st, L.todaySlot(store, 8));
   else if (st.tab !== "Today") {} 
+  if (!TABS.includes(st.tab)) st.tab = "Today";
   if (!plannedSession()) Object.assign(st, { week: 1, day: "Monday" });
   wire();
   render();

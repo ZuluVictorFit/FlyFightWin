@@ -58,3 +58,16 @@ test("pace engine matches Daniels Table 3.2 within a few seconds at VDOT 45 and 
   assert.ok(t45 > 430 && t45 < 460, String(t45));
   assert.ok(t50 > 390 && t50 < 420, String(t50));
 });
+
+test("time-based reps log distance per rep; HR-only and empty trial rows behave", () => {
+  let st = store();
+  const s = sess("athletic-strength-8:w3-tuesday-z");
+  const e = ex(s, "work-interval-repetition-run");
+  st = L.saveSet(st, program, s, e, 2, { distance: 200, time: "0:40", unit: "m" }, 44.8, "2026-12-08");
+  st = L.saveSet(st, program, s, e, 3, { hr: "170" }, 44.8, "2026-12-08");
+  const done = st.records.filter((r) => r.type === "set" && r.status === "done");
+  assert.equal(done.length, 2);
+  assert.equal(done.find((r) => r.slot === 3).averageHr, 170);
+  st = L.saveSet(st, program, s, e, 3, { hr: "" }, 44.8);
+  assert.equal(st.records.filter((r) => r.type === "set" && r.status === "done").length, 1);
+});
