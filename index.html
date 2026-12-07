@@ -2,39 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#102B3D" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#142B3F" />
     <meta name="color-scheme" content="dark" />
-    <meta
-      name="description"
-      content="FlyFightWin — eight weeks of athletic strength, power and running."
-    />
-    <title>FlyFightWin · Training</title>
-    <link rel="stylesheet" href="src/style.css" />
+    <meta name="description" content="FlyFightWin: eight weeks of athletic strength, power and running." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FlyFightWin" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <title>FlyFightWin</title>
+    <link rel="stylesheet" href="src/app.css" />
   </head>
   <body>
-    <a class="skip" href="#content">Skip to workout</a>
-    <header class="topbar">
-      <a class="brand" href="index.html"
-        >FlyFightWin<span>ATHLETIC STRENGTH / 08 WEEKS</span></a
-      ><a href="kitchen.html">Nutrition</a>
-    </header>
+    <main id="app"><p class="muted">Loading your training block…</p></main>
     <div id="notice" role="status" aria-live="polite"></div>
-    <div id="app"><p>Loading your training block…</p></div>
-    <noscript
-      >Enable JavaScript to view the program and local training log.</noscript
-    >
-    <dialog id="importDialog" aria-labelledby="importTitle">
-      <h2 id="importTitle">Review import</h2>
-      <div id="importPreview"></div>
-      <div class="actions">
-        <button id="confirmImport" class="primary">Back up & merge</button
-        ><button id="cancelImport">Cancel</button>
-      </div>
-    </dialog>
-    <script type="module" src="src/app.js?v=vdot-bands-20261118"></script>
+    <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+    <noscript>Enable JavaScript to use the training log.</noscript>
+    <script type="module" src="src/app.js"></script>
   </body>
 </html>

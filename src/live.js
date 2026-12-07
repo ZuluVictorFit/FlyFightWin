@@ -1,0 +1,208 @@
+// Continuous-save logging layer. Every edit is written as a final record;
+// the next edit overwrites it. Records keep the existing schema-3 shape.
+import * as M from "./model.js";
+import * as C from "./calculations.js";
+import { sessionRecord } from "./program.js";
+
+export const GROUPS = [
+  ["runs", "Runs", true],
+  ["main", "Z press and main lifts", true],
+  ["powerlift", "Cleans and push press", true],
+  ["upper", "Upper accessories", false],
+  ["power", "Power work", false],
+  ["carry", "Carries and sleds", false],
+  ["lower", "Lower accessories", false],
+];
+const ids = (s) => new Set(s.split(" "));
+const SETS = {
+  main: ids("barbell-z-press conventional-barbell-deadlift front-squat reverse-ssb-squat"),
+  powerlift: ids("hang-power-clean push-press db-push-press"),
+  upper: ids("incline-dumbbell-bench lat-pulldown pull-up barbell-bent-over-row single-arm-dumbbell-row"),
+  power: ids("rotational-med-ball-throw med-ball-slam voltra-explosive-rotational-press voltra-explosive-high-to-low-pull"),
+  carry: ids("sled-push backward-sled-drag voltra-sled-pull-mode voltra-resisted-backward-step-outs heavy-sandbag-front-carry heavy-sandbag-bear-hug-carry"),
+  lower: ids("dumbbell-box-step-up leg-press-optional"),
+};
+export function groupOf(e) {
+  if (e.warmup) return null;
+  if (e.kind === "run") return ["RUN", "WORK"].includes(e.group) ? "runs" : null;
+  for (const [g, set] of Object.entries(SETS)) if (set.has(e.exerciseId)) return g;
+  return null; // bodyweight work, Pallof press, strides, curls: never tracked
+}
+export function isTracked(store, a, e) {
+  const g = groupOf(e);
+  if (!g) return false;
+  const own = store.settings[`trackx:${a}:${e.exerciseId}`];
+  if (own === "on" || own === "off") return own === "on";
+  const group = store.settings[`track:${a}:${g}`];
+  if (group === "on" || group === "off") return group === "on";
+  return GROUPS.find((x) => x[0] === g)[2];
+}
+export const today = () => new Date().toLocaleDateString("en-CA");
+export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+export const startDate = (store) => store.settings.startDate || "2026-11-16";
+export function dateFor(store, s) {
+  const d = new Date(`${startDate(store)}T12:00:00`);
+  d.setDate(d.getDate() + (s.week - 1) * 7 + DAYS.indexOf(s.day));
+  return d.toLocaleDateString("en-CA");
+}
+export function todaySlot(store, weeks, now = today()) {
+  const diff = Math.round((new Date(`${now}T12:00:00`) - new Date(`${startDate(store)}T12:00:00`)) / 864e5);
+  if (diff < 0) return { week: 1, day: "Monday" };
+  return { week: Math.min(weeks, Math.floor(diff / 7) + 1), day: DAYS[diff % 7] };
+}
+export const num = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+export function prescribedReps(e) {
+  if (e.top) return e.top.reps;
+  if (Array.isArray(e.repRange) && e.repRange[0] > 0) return e.repRange[0];
+  const m = e.prescription.match(/^(\d+)/);
+  return m ? Number(m[1]) : 1;
+}
+// "M:SS" or plain minutes:seconds -> seconds
+export function parseClock(v) {
+  const m = /^(\d{1,3}):([0-5]\d)(?:\.\d+)?$/.exec(String(v).trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+export const toClock = (sec) =>
+  sec == null ? "" : `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+export function runPlan(e) {
+  const p = e.prescription,
+    dist = /(\d+(?:\.\d+)?)\s*(m|miles?|mi)\b/i.exec(p);
+  const time = /(\d+(?:\.\d+)?)\s*(min|sec)\b/i.exec(p);
+  const timed = time ? Number(time[1]) * (time[2] === "min" ? 60 : 1) : null;
+  const meters = dist ? (/^m$/i.test(dist[2]) ? Number(dist[1]) : Number(dist[1]) * 1609.34) : null;
+  return { meters, timed, unit: dist && /^m$/i.test(dist[2]) ? "m" : "mi", trial: e.exerciseId === "2-mile-time-trial" };
+}
+export function paceType(e) {
+  const t = /^(E|M|T|I|R)\b/.exec(e.intensity);
+  if (t) return t[1];
+  if (/2-mile pace/i.test(e.intensity)) return "2M";
+  return e.exerciseId === "long-easy-run" || /easy/i.test(e.exerciseId) ? "E" : null;
+}
+const RPE = { E: "RPE 3-4", M: "RPE 5-6", T: "RPE 6-7", I: "RPE 8-9", R: "fast, relaxed", "2M": "RPE 8-9" };
+export function paceLine(vdot, e) {
+  const t = paceType(e),
+    plan = runPlan(e);
+  if (!t || !(vdot > 0) || plan.trial) return "";
+  const rpe = (/RPE [\d.\-]+/.exec(e.intensity) || [RPE[t]])[0];
+  if (t === "E") {
+    const b = C.paceBand(vdot, "E");
+    return `${C.clock(b[0])}-${C.clock(b[1])} /mi · ${rpe}`;
+  }
+  const mile = C.pace(vdot, t);
+  let per = "";
+  if (plan.unit === "m" && plan.meters && plan.meters < 1500)
+    per = ` · ${toClock((mile * plan.meters) / 1609.34)} per ${plan.meters} m`;
+  return `${t === "2M" ? "2-mile pace" : t} ${C.clock(mile)} /mi${per} · ${rpe}`;
+}
+export function pacePerMile(seconds, distance, unit) {
+  const miles = unit === "m" ? distance / 1609.34 : distance;
+  return seconds > 0 && miles > 0 ? Math.round(seconds / miles) : null;
+}
+function base(store, program, s, e, slot, date, vdot) {
+  const old = store.records.find((r) => r.id === `set:${s.id}:${e.id}:${slot.key}`);
+  return {
+    id: `set:${s.id}:${e.id}:${slot.key}`,
+    type: "set",
+    athlete: s.athlete,
+    sessionId: s.id,
+    exerciseId: e.exerciseId,
+    slot: slot.index,
+    side: slot.side,
+    variant: e.exerciseId,
+    date: old?.date || date,
+    unit: e.kind === "run" ? "running" : e.loadUnit,
+    distanceUnit: e.kind === "run" ? "mi" : "yd",
+    deviceMode: null,
+    notes: old?.notes || "",
+    status: "done",
+    updatedAt: new Date().toISOString(),
+    prescriptionSnapshot: old?.prescriptionSnapshot || M.clone(e),
+    paceReference: e.kind === "run" && vdot ? { value: vdot, source: "Pace reference in use when logged." } : null,
+    programVersion: old?.programVersion || program.id,
+    provenance: "performed; entered in app",
+    load: null, reps: null, seconds: null, distance: null, rpe: null, rir: null,
+  };
+}
+// values: {load, reps, rpe} strength; {distance, time, hr, unit} run.
+export function setRecord(store, program, s, e, slot, v, date, vdot) {
+  const r = base(store, program, s, e, slot, date, vdot);
+  if (e.kind === "run") {
+    const plan = runPlan(e);
+    r.runMetricsVersion = 1;
+    r.distanceUnit = v.unit || plan.unit;
+    r.distance = num(v.distance) ?? (plan.trial ? 2 : null);
+    if (plan.trial) r.distanceUnit = "mi";
+    r.seconds = v.time ? parseClock(v.time) : null;
+    r.averageHr = num(v.hr);
+    r.averagePaceSecondsPerMile = r.seconds && r.distance ? pacePerMile(r.seconds, r.distance, r.distanceUnit) : null;
+    if (r.seconds) r.elapsedTimeSource = "recorded";
+    if (!(r.seconds > 0 || r.distance > 0)) return null;
+    return r;
+  }
+  r.load = num(v.load);
+  r.reps = num(v.reps) ?? (r.load != null || num(v.rpe) != null ? prescribedReps(e) : null);
+  r.rpe = num(v.rpe);
+  if (v.distance != null && v.distance !== "") r.distance = num(v.distance);
+  else if (e.kind === "strength" && groupOf(e) === "carry" && r.load != null) {
+    r.distance = num(/(\d+)\s*yd/.exec(e.prescription)?.[1]);
+  }
+  if (r.load == null && r.reps == null && r.rpe == null) return null;
+  return r;
+}
+// Replace in place: continuous saving must not pile up revisions.
+export function put(store, rec) {
+  const next = M.clone(store),
+    i = next.records.findIndex((r) => r.id === rec.id);
+  if (i >= 0) next.records[i] = rec;
+  else next.records.push(rec);
+  return next;
+}
+export function ensureSession(store, program, s, date) {
+  if (store.records.some((r) => r.id === `session:${s.id}`)) return store;
+  return put(store, sessionRecord(store, program, s, "completed", date));
+}
+// Save one logical set (all sides) or clear it (cleared values mean "no result").
+export function saveSet(store, program, s, e, index, v, vdot, date = today()) {
+  let next = store;
+  for (const slot of M.setSlots(e).filter((x) => x.index === index)) {
+    const rec = setRecord(next, program, s, e, slot, v, date, vdot);
+    const old = next.records.find((r) => r.id === `set:${s.id}:${e.id}:${slot.key}`);
+    if (rec) next = put(next, rec);
+    else if (old) next = put(next, { ...old, status: "skipped", load: null, reps: null, seconds: null, distance: null, rpe: null, averagePaceSecondsPerMile: null, averageHr: null, updatedAt: new Date().toISOString() });
+  }
+  return next.records.some((r) => r.type === "set" && r.sessionId === s.id && r.status === "done")
+    ? ensureSession(next, program, s, date)
+    : next;
+}
+export function valuesOf(store, s, e, index) {
+  const r = store.records.find(
+    (x) => x.id === `set:${s.id}:${e.id}:${index}${e.unilateral ? "L" : ""}` && x.status === "done",
+  );
+  if (!r) return {};
+  return e.kind === "run"
+    ? { distance: r.distance ?? "", time: toClock(r.seconds), hr: r.averageHr ?? "", unit: r.distanceUnit }
+    : { load: r.load ?? "", reps: r.reps ?? "", rpe: r.rpe ?? "", distance: r.distance ?? "" };
+}
+// Older builds left unfinished work in `drafts`. Promote every checked entry to a final record.
+export function promoteDrafts(store, program) {
+  if (!store.drafts || !Object.keys(store.drafts).length) return store;
+  let next = M.clone(store);
+  for (const [sid, d] of Object.entries(store.drafts)) {
+    const snap = d.prescriptionSnapshot;
+    next = put(next, { ...sessionRecord(next, program, snap, "completed", d.date), prescriptionSnapshot: M.clone(snap), programVersion: d.programVersion });
+    for (const [id, v] of Object.entries(d.sets)) {
+      if (!v.checked) continue;
+      const [, , exId, slotKey] = id.split(":");
+      const e = snap.exercises.find((x) => x.id === exId);
+      if (!e || next.records.some((r) => r.id === id)) continue;
+      const slot = M.setSlots(e).find((x) => x.key === slotKey);
+      if (!slot) continue;
+      const rec = setRecord(next, program, snap, e, slot, e.kind === "run"
+        ? { distance: v.distance, time: v.elapsedTime || "", hr: v.averageHr, unit: v.distanceUnit }
+        : { load: v.load, reps: v.reps, rpe: v.rpe }, v.date || d.date, null);
+      if (rec) { rec.programVersion = d.programVersion; next = put(next, rec); }
+    }
+  }
+  delete next.drafts;
+  return M.validateStore(next);
+}

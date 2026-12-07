@@ -1,0 +1,68 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+const base = process.env.FFW_URL || "http://127.0.0.1:8123";
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox"] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "allow" });
+const page = await ctx.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+await fs.mkdir("/tmp/shots", { recursive: true });
+await page.goto(base + "/index.html");
+await page.waitForSelector("h1");
+// restore Zack's real backup
+await page.setInputFiles("#restore1", "/home/claude/bk/b.json");
+await page.waitForTimeout(600);
+assert.match(await page.textContent("#notice"), /Restored/);
+// Go to Week 4 Monday
+await page.evaluate(() => localStorage.removeItem("flyfightwin.resume"));
+await page.reload(); await page.waitForSelector("h1");
+console.log("title:", await page.textContent("h1"), "|", await page.textContent(".eyebrow"));
+// Only Z press and main tracked by default; check incline has no inputs
+assert.equal(await page.locator('[data-section="c1-incline-dumbbell-bench"] input').count(), 0);
+assert.ok(await page.locator('[data-section="b-barbell-z-press"] input').count() > 0);
+assert.equal(await page.locator('[data-section="e-regular-push-up"] input').count(), 0);
+// enter Z press top set
+const top = page.locator('[data-section="b-barbell-z-press"] [data-set="0"]');
+await top.locator("[data-f=load]").fill("135");
+await top.locator("[data-f=rpe]").fill("8");
+await page.waitForTimeout(700);
+console.log("back:", await page.textContent("[data-back]"));
+await page.screenshot({ path: "/tmp/shots/today.png", fullPage: true });
+// resume after reload
+await page.reload(); await page.waitForSelector("h1");
+assert.equal(await page.locator('[data-section="b-barbell-z-press"] [data-set="0"] [data-f=load]').inputValue(), "135");
+// session + set record exist
+const rec = await page.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.sessionId?.includes("w4-monday-z")).map((r) => `${r.type}:${r.status}:${r.load}x${r.reps}@${r.rpe}`));
+console.log(rec);
+assert.ok(rec.some((x) => x.startsWith("set:done:135x5@8")));
+// clear value -> set skipped, not fake data
+await page.locator('[data-section="b-barbell-z-press"] [data-set="0"] [data-f=load]').fill("");
+await page.locator('[data-section="b-barbell-z-press"] [data-set="0"] [data-f=rpe]').fill("");
+await page.waitForTimeout(700);
+// Tuesday run
+await page.click('[data-day="Tuesday"]');
+console.log("tue:", await page.textContent("h1"));
+console.log(await page.locator(".pace").allTextContents());
+await page.screenshot({ path: "/tmp/shots/run.png", fullPage: true });
+const run = page.locator('[data-section="work-interval-repetition-run"] .sets');
+await run.locator("[data-f=time]").fill("0:44");
+await page.waitForTimeout(700);
+console.log("derived:", await page.locator('[data-section="work-interval-repetition-run"] [data-derived]').textContent());
+// Settings
+await page.click('[data-tab="Settings"]');
+await page.screenshot({ path: "/tmp/shots/settings.png", fullPage: true });
+await page.click('[data-tab="Plan"]'); await page.click('[data-tab="Progress"]');
+await page.screenshot({ path: "/tmp/shots/progress.png", fullPage: true });
+// overflow check at 320
+await page.setViewportSize({ width: 320, height: 700 }); await page.click('[data-tab="Today"]');
+const w = await page.evaluate(() => document.documentElement.scrollWidth);
+assert.ok(w <= 320, "horizontal overflow " + w);
+// offline
+await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(500);
+await ctx.setOffline(true); await page.reload(); await page.waitForSelector("h1");
+console.log("offline ok:", await page.textContent("h1"));
+console.log("errors:", errors);
+assert.deepEqual(errors.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), []);
+await browser.close();

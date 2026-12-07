@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "test:browser": "node tests/browser.js",
+    "test:browser": "node tests/app-browser.js",
     "serve": "python3 -m http.server 8000 --bind 0.0.0.0"
   },
   "devDependencies": {
