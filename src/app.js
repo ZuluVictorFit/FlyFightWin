@@ -9,7 +9,7 @@ const esc = (v) =>
 const NAMES = { z: "Zack", h: "Hannah" };
 const TABS = ["Today", "Progress", "Settings"];
 const RESUME = "flyfightwin.resume";
-let program, store, expected;
+let program, block, blocks = [], store, expected;
 let st = { athlete: "z", tab: "Today", week: 1, day: "Monday" };
 const timers = new Map();
 
@@ -21,7 +21,17 @@ function notify(text, ms = 4000) {
   notify.t = setTimeout(() => n.classList.remove("on"), ms);
 }
 function remember() {
-  try { localStorage.setItem(RESUME, JSON.stringify(st)); } catch {}
+  try { localStorage.setItem(RESUME, JSON.stringify({ ...st, at: L.today() })); } catch {}
+}
+function setBlock(id) {
+  block = blocks.find((b) => b.id === id) || blocks[0];
+  program = block.program;
+  st.block = block.id;
+}
+function jumpToToday(b) {
+  setBlock(b.id);
+  const active = L.activeBlock(store, blocks).id === b.id;
+  Object.assign(st, active ? L.todaySlot(store, b, program.weeks) : { week: 1, day: "Monday" });
 }
 function commit(next) {
   expected = M.persist(localStorage, next, expected);
@@ -41,11 +51,12 @@ function lastTop(e, s) {
   const r = rows.at(-1);
   return r ? `Last: ${r.load} × ${r.reps ?? ""}${r.rpe ? ` @ ${r.rpe}` : ""}` : "";
 }
-function runKind(e) {
-  const plan = L.runPlan(e);
+function runKind(e, i = 0) {
+  const plan = L.runPlan(e, i);
   if (plan.trial) return "trial";
-  if (e.sets > 1 && plan.meters && plan.unit === "m") return "reps-dist";
-  if (e.sets > 1 && plan.timed) return "reps-time";
+  const multi = Boolean(e.segments) || e.sets > 1;
+  if (multi && plan.meters && plan.unit === "m") return "reps-dist";
+  if (multi && plan.timed) return "reps-time";
   return "run";
 }
 function rampHtml(e) {
@@ -53,24 +64,24 @@ function rampHtml(e) {
 }
 function exerciseHtml(s, e) {
   const tracked = L.isTracked(store, st.athlete, e);
-  const pace = e.kind === "run" ? L.paceLine(vdot(), e) : "";
+  const paces = e.kind === "run" ? L.paceLines(vdot(), e) : [];
   let body = "";
   if (tracked && e.kind === "run") {
     const k = runKind(e), plan = L.runPlan(e);
     const fld = (f, label, val, ph, mode = "decimal") => `<label class="f">${label}<input inputmode="${mode}" data-f="${f}" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></label>`;
     const po = `<div><span class="f">Pace /mi</span><output class="po" data-pace>–</output></div>`;
-    const pin = (v, kk) => {
-      const sec = kk === "reps-dist" ? L.parseClock(v.time || "") : plan.timed, d = kk === "reps-dist" ? plan.meters : Number(v.distance);
-      const pc = sec && d > 0 ? L.pacePerMile(sec, d, kk === "reps-dist" || plan.timed <= 120 ? "m" : "mi") : null;
+    const pin = (v, kk, pl) => {
+      const sec = kk === "reps-dist" ? L.parseClock(v.time || "") : pl.timed, d = kk === "reps-dist" ? pl.meters : Number(v.distance);
+      const pc = sec && d > 0 ? L.pacePerMile(sec, d, kk === "reps-dist" || pl.timed <= 120 ? "m" : "mi") : null;
       return `<label class="f">Pace /mi<input inputmode="numeric" data-f="pace" value="${pc ? C.clock(pc) : ""}" placeholder="m:ss"></label>`;
     };
     const rows = [];
-    if (k === "reps-dist" || k === "reps-time") {
-      const small = k === "reps-time" && plan.timed <= 120;
+    if (e.segments || k === "reps-dist" || k === "reps-time") {
       for (let i = 0; i < e.sets; i++) {
+        const kk = runKind(e, i), pl = L.runPlan(e, i), small = kk === "reps-time" && pl.timed <= 120;
         const v = L.valuesOf(store, s, e, i);
-        const first = k === "reps-dist" ? fld("time", "Time", v.time, "m:ss", "numeric") : fld("distance", small ? "Distance (m)" : "Distance (mi)", v.distance, "");
-        rows.push(`<div class="sets rep" data-ex="${esc(e.id)}" data-set="${i}" data-kind="${k}"><span class="n">${i + 1}</span>${first}${pin(v, k)}${fld("hr", "HR", v.hr, "", "numeric")}</div>`);
+        const first = kk === "reps-dist" ? fld("time", "Time", v.time, "m:ss", "numeric") : fld("distance", small ? "Distance (m)" : "Distance (mi)", v.distance, "");
+        rows.push(`<div class="sets rep" data-ex="${esc(e.id)}" data-set="${i}" data-kind="${kk}"><span class="n">${i + 1}</span>${first}${pin(v, kk, pl)}${fld("hr", "HR", v.hr, "", "numeric")}</div>`);
       }
     } else {
       const v = L.valuesOf(store, s, e, 0);
@@ -85,19 +96,19 @@ function exerciseHtml(s, e) {
     const rows = [];
     for (let i = 0; i < e.sets; i++) {
       const v = L.valuesOf(store, s, e, i);
-      const reps = e.top ? (i === 0 ? e.top.reps : e.top.backReps) : L.prescribedReps(e);
-      const rpe = e.rpeCap && i === 0 ? `<label class="f">RPE<input inputmode="decimal" data-f="rpe" value="${esc(v.rpe ?? "")}" placeholder="${e.rpeCap}"></label>` : "<span></span>";
+      const reps = L.prescribedReps(e, i);
+      const rpe = e.rpeCap && (i === 0 || e.rpePerSet) ? `<label class="f">RPE<input inputmode="decimal" data-f="rpe" value="${esc(v.rpe ?? "")}" placeholder="${e.rpePerSet ? "" : e.rpeCap}"></label>` : "<span></span>";
       rows.push(`<div class="sets" style="grid-template-columns:2.2em 1fr 1fr 1fr" data-ex="${esc(e.id)}" data-set="${i}"><span class="n">${e.unilateral ? "" : ""}${i + 1}</span><label class="f">${unit}<input inputmode="decimal" data-f="load" value="${esc(v.load ?? "")}"></label><label class="f">Reps<input inputmode="numeric" data-f="reps" value="${esc(v.reps ?? "")}" placeholder="${reps}"></label>${rpe}</div>`);
     }
-    const back = e.top ? `<p class="derived" data-back="${esc(e.id)}"></p>` : "";
+    const back = e.top?.backPercent ? `<p class="derived" data-back="${esc(e.id)}"></p>` : "";
     body = `${back}${rows.join("")}<p class="last">${esc(lastTop(e, s))}</p>`;
   }
   const label = e.group && !/^(A|B|C|D|E|F|RUN|WORK)$/.test(e.group) ? `<span class="tag">${esc(e.group)}</span>` : e.group ? `<span class="tag">${esc(e.group)}</span>` : "";
-  return `<section class="ex" data-section="${esc(e.id)}"><h3>${esc(e.name)}${label}</h3><p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p>${pace ? `<p class="pace">${esc(pace)}</p>` : ""}${e.rest && e.rest !== "-" ? `<p class="hint">Rest ${esc(e.rest)}</p>` : ""}${body}</section>`;
+  return `<section class="ex" data-section="${esc(e.id)}"><h3>${esc(e.name)}${label}</h3><p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p>${paces.map((x) => `<p class="pace">${esc(x)}</p>`).join("")}${e.rest && e.rest !== "-" ? `<p class="hint">Rest ${esc(e.rest)}</p>` : ""}${body}</section>`;
 }
 function renderToday() {
   const s = session();
-  const date = L.dateFor(store, s);
+  const date = L.dateFor(store, block, s);
   const dayBtns = L.DAYS.map((d) => `<button data-day="${d}" ${d === st.day ? 'aria-current="true"' : ""}>${d.slice(0, 3)}</button>`).join("");
   const firstWork = s.exercises.findIndex((e) => !e.warmup), lastWork = s.exercises.findLastIndex((e) => !e.warmup);
   const warm = s.exercises.filter((e, i) => e.warmup && (firstWork < 0 || i < firstWork));
@@ -107,8 +118,8 @@ function renderToday() {
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
     : "";
-  return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= 8 ? "disabled" : ""}>›</button></div><button class="who" data-act="who">${NAMES[st.athlete]}</button></div>
-  <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p><h1>${esc(s.title)}</h1>${empty}
+  return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= program.weeks ? "disabled" : ""}>›</button></div><button class="who" data-act="who">${NAMES[st.athlete]}</button></div>
+  <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${blocks.length > 1 ? ` · ${esc(block.title)}` : ""}</p><h1>${esc(s.title)}</h1>${empty}
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
   ${list("Warm-up", warm)}
   ${work.map((e) => (e.warmup ? rampHtml(e) : exerciseHtml(s, e))).join("")}
@@ -126,7 +137,7 @@ function renderProgress() {
     }
     return [...by.values()].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 8);
   };
-  const main = lifts.filter((id) => ["barbell-z-press", "conventional-barbell-deadlift", "front-squat", "reverse-ssb-squat", "hang-power-clean", "push-press", "db-push-press"].includes(id));
+  const main = lifts.filter((id) => L.mainIds.has(id));
   for (const id of main)
     h += `<h2 style="margin-top:18px">${esc(id.replace(/-/g, " "))}</h2><table>${top(id).map((r) => `<tr><td>${esc(r.date)}</td><td>${r.load} × ${r.reps ?? ""}</td><td>${r.rpe ? `RPE ${r.rpe}` : ""}</td></tr>`).join("")}</table>`;
   const runs = mine.filter((r) => r.seconds > 0 && r.distance > 0).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 12);
@@ -153,7 +164,7 @@ function renderSettings() {
   <h2 style="margin-top:20px">Tracking</h2><p class="hint">Programmed means done. Turn on only what you want to log.</p>${groups}
   <details><summary>Choose individual exercises</summary>${per}</details>
   <h2 style="margin-top:20px">Pacing</h2><p class="muted">VDOT ${ref.value ? ref.value.toFixed(1) : "none"}</p><p class="hint">${esc(ref.source)}</p>${low}
-  <h2 style="margin-top:20px">Program start</h2><label class="f">Week 1 Monday<input id="start" type="date" value="${esc(L.startDate(store))}"></label>
+  <h2 style="margin-top:20px">Blocks</h2>${blocks.map((b) => `<div class="row"><button class="go" data-block="${esc(b.id)}">${esc(b.title)}${b.id === block.id ? " (open)" : ""}<small>${esc(b.program.sessions.find((x) => x.athlete === a && x.week === 1)?.title ? "8 weeks" : "")} · starts ${esc(L.startDate(store, b))}</small></button><input type="date" data-start="${esc(b.id)}" value="${esc(L.startDate(store, b))}" style="width:auto" aria-label="${esc(b.title)} start date"></div>`).join("")}<p class="hint">Week 1 Monday of each block. Past blocks stay here with everything you logged.</p>
   <h2 style="margin-top:20px">Backup</h2><p class="hint">Your data lives on this phone. Export now and then.</p>
   <p><button class="btn solid" data-act="export">Export backup</button></p>
   <p><label class="btn" style="display:inline-block;border-radius:10px;padding:12px 16px">Restore from file<input id="restore2" type="file" accept="application/json,.json" hidden></label></p>
@@ -172,7 +183,7 @@ function readRow(row) {
   return v;
 }
 function applyPace(row) {
-  const s = session(), e = s.exercises.find((x) => x.id === row.dataset.ex), plan = L.runPlan(e), k = row.dataset.kind;
+  const s = session(), e = s.exercises.find((x) => x.id === row.dataset.ex), plan = L.runPlan(e, Number(row.dataset.set)), k = row.dataset.kind;
   const pace = L.parseClock(row.querySelector("[data-f=pace]").value);
   if (!pace) return;
   const miles = k === "reps-dist" ? plan.meters / 1609.34 : null;
@@ -193,7 +204,7 @@ function refreshDerived() {
   });
   document.querySelectorAll(".sets[data-kind]").forEach((row) => {
     const e = s.exercises.find((x) => x.id === row.dataset.ex), out = row.querySelector("[data-pace]");
-    const v = readRow(row), plan = L.runPlan(e), k = row.dataset.kind;
+    const v = readRow(row), plan = L.runPlan(e, Number(row.dataset.set)), k = row.dataset.kind;
     let sec, dist, unit;
     if (k === "reps-time") { sec = plan.timed; dist = Number(v.distance); unit = plan.timed <= 120 ? "m" : "mi"; }
     else if (k === "reps-dist") { sec = L.parseClock(v.time || ""); dist = plan.meters; unit = "m"; }
@@ -210,7 +221,7 @@ function saveRow(row) {
   const v = readRow(row);
   if (e.kind === "run") {
     const k = row.dataset.kind;
-    const plan = L.runPlan(e);
+    const plan = L.runPlan(e, Number(row.dataset.set));
     if (k === "reps-dist") { v.distance = plan.meters; v.unit = "m"; if (!v.time && !v.hr) v.distance = ""; }
     else if (k === "reps-time") { v.unit = plan.timed <= 120 ? "m" : "mi"; v.time = v.distance ? L.toClock(plan.timed) : ""; }
     else if (k === "run") v.unit = plan.unit;
@@ -279,10 +290,11 @@ function wire() {
     const t = ev.target;
     if (t.id === "restore1" || t.id === "restore2") return restore(t.files[0]);
     if (t.id === "who") { flush(); st.athlete = t.value; render(); return; }
-    if (t.id === "start") {
+    if (t.dataset.start) {
+      if (!t.value) return;
       const next = M.clone(store);
-      next.settings.startDate = t.value;
-      try { commit(next); } catch (err) { notify(err.message); }
+      next.settings[`start:${t.dataset.start}`] = t.value;
+      try { commit(next); render(); } catch (err) { notify(err.message); }
       return;
     }
     if (t.dataset.group || t.dataset.ex) {
@@ -297,6 +309,7 @@ function wire() {
     if (!b) return;
     flush();
     if (b.dataset.day) { st.day = b.dataset.day; render(); window.scrollTo(0, 0); }
+    else if (b.dataset.block) { jumpToToday(blocks.find((x) => x.id === b.dataset.block)); st.tab = "Today"; render(); window.scrollTo(0, 0); }
     else if (b.dataset.wk) { st.week = Math.min(8, Math.max(1, st.week + Number(b.dataset.wk))); render(); window.scrollTo(0, 0); }
     else if (b.dataset.act === "export") download(store, `flyfightwin-${st.athlete}-${L.today()}.json`);
     else if (b.dataset.act === "who") { st.tab = "Settings"; render(); }
@@ -310,14 +323,21 @@ function wire() {
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
 }
 async function boot() {
-  program = await (await fetch("data/program.json", { cache: "no-store" })).json();
+  const meta = (await (await fetch("data/blocks.json", { cache: "no-store" })).json()).blocks;
+  blocks = await Promise.all(meta.map(async (m) => ({ ...m, program: await (await fetch(`data/${m.file}`, { cache: "no-store" })).json() })));
   store = M.readStore(localStorage);
   expected = localStorage.getItem(M.KEY);
-  if (store.drafts && Object.keys(store.drafts).length) commit(L.promoteDrafts(store, program));
-  try { st = { ...st, ...JSON.parse(localStorage.getItem(RESUME) || "{}") }; } catch {}
-  if (!localStorage.getItem(RESUME)) Object.assign(st, L.todaySlot(store, 8));
-  else if (st.tab !== "Today") {} 
+  if (store.drafts && Object.keys(store.drafts).length) commit(L.promoteDrafts(store, blocks[0].program));
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(RESUME) || "{}"); } catch {}
+  st = { ...st, ...saved };
   if (!TABS.includes(st.tab)) st.tab = "Today";
+  const active = L.activeBlock(store, blocks);
+  const keep = blocks.find((b) => b.id === st.block);
+  // Resume where you left off, unless a newer block has started since.
+  if (!keep || (active.id !== keep.id && L.startDate(store, active) > (saved.at || "0000"))) jumpToToday(active);
+  else setBlock(keep.id);
+  if (!saved.athlete && !localStorage.getItem(RESUME)) jumpToToday(active);
   if (!plannedSession()) Object.assign(st, { week: 1, day: "Monday" });
   wire();
   render();

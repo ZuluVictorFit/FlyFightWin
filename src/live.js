@@ -15,13 +15,14 @@ export const GROUPS = [
 ];
 const ids = (s) => new Set(s.split(" "));
 const SETS = {
-  main: ids("barbell-z-press conventional-barbell-deadlift front-squat reverse-ssb-squat"),
-  powerlift: ids("hang-power-clean push-press db-push-press"),
-  upper: ids("incline-dumbbell-bench lat-pulldown pull-up barbell-bent-over-row single-arm-dumbbell-row"),
-  power: ids("rotational-med-ball-throw med-ball-slam voltra-explosive-rotational-press voltra-explosive-high-to-low-pull"),
-  carry: ids("sled-push backward-sled-drag voltra-sled-pull-mode voltra-resisted-backward-step-outs heavy-sandbag-front-carry heavy-sandbag-bear-hug-carry"),
-  lower: ids("dumbbell-box-step-up leg-press-optional"),
+  main: ids("barbell-z-press conventional-barbell-deadlift front-squat reverse-ssb-squat barbell-strict-press ssb-squat paused-front-squat conventional-deadlift-emom"),
+  powerlift: ids("hang-power-clean push-press db-push-press barbell-push-jerk single-arm-dumbbell-push-press"),
+  upper: ids("incline-dumbbell-bench lat-pulldown pull-up barbell-bent-over-row single-arm-dumbbell-row weighted-chin-up flat-dumbbell-bench-press chest-supported-t-bar-row chest-supported-dumbbell-row barbell-pendlay-row cable-rope-face-pull voltra-rope-face-pull neutral-grip-lat-pulldown-cable kneeling-voltra-lat-pulldown"),
+  power: ids("rotational-med-ball-throw med-ball-slam voltra-explosive-rotational-press voltra-explosive-high-to-low-pull med-ball-chest-pass voltra-damper-split-stance-punch-press"),
+  carry: ids("sled-push backward-sled-drag voltra-sled-pull-mode voltra-resisted-backward-step-outs heavy-sandbag-front-carry heavy-sandbag-bear-hug-carry sled-push-out-hand-over-hand-rope-pull-back heavy-dumbbell-suitcase-carry"),
+  lower: ids("dumbbell-box-step-up leg-press-optional rear-foot-elevated-split-squat dumbbell-single-leg-rdl"),
 };
+export const mainIds = new Set([...SETS.main, ...SETS.powerlift]);
 export function groupOf(e) {
   if (e.warmup) return null;
   if (e.kind === "run") return ["RUN", "WORK"].includes(e.group) ? "runs" : null;
@@ -39,20 +40,26 @@ export function isTracked(store, a, e) {
 }
 export const today = () => new Date().toLocaleDateString("en-CA");
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-export const startDate = (store) => store.settings.startDate || "2026-11-16";
-export function dateFor(store, s) {
-  const d = new Date(`${startDate(store)}T12:00:00`);
+export const startDate = (store, block) =>
+  store.settings[`start:${block.id}`] || (block.legacyStartKey && store.settings.startDate) || block.start;
+export function dateFor(store, block, s) {
+  const d = new Date(`${startDate(store, block)}T12:00:00`);
   d.setDate(d.getDate() + (s.week - 1) * 7 + DAYS.indexOf(s.day));
   return d.toLocaleDateString("en-CA");
 }
-export function todaySlot(store, weeks, now = today()) {
-  const diff = Math.round((new Date(`${now}T12:00:00`) - new Date(`${startDate(store)}T12:00:00`)) / 864e5);
+export function activeBlock(store, blocks, now = today()) {
+  const started = blocks.filter((b) => startDate(store, b) <= now);
+  return started.length ? started.reduce((a, b) => (startDate(store, b) >= startDate(store, a) ? b : a)) : blocks[0];
+}
+export function todaySlot(store, block, weeks, now = today()) {
+  const diff = Math.round((new Date(`${now}T12:00:00`) - new Date(`${startDate(store, block)}T12:00:00`)) / 864e5);
   if (diff < 0) return { week: 1, day: "Monday" };
   return { week: Math.min(weeks, Math.floor(diff / 7) + 1), day: DAYS[diff % 7] };
 }
 export const num = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
-export function prescribedReps(e) {
-  if (e.top) return e.top.reps;
+export function prescribedReps(e, i = 0) {
+  if (e.top) return i === 0 ? e.top.reps : e.top.backReps;
+  if (Array.isArray(e.setReps) && e.setReps[i] > 0) return e.setReps[i];
   if (Array.isArray(e.repRange) && e.repRange[0] > 0) return e.repRange[0];
   const m = e.prescription.match(/^(\d+)/);
   return m ? Number(m[1]) : 1;
@@ -64,7 +71,18 @@ export function parseClock(v) {
 }
 export const toClock = (sec) =>
   sec == null ? "" : `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
-export function runPlan(e) {
+function segmentAt(e, i) {
+  let n = 0;
+  for (const s of e.segments || []) {
+    n += s.sets;
+    if (i < n) return s;
+  }
+  return null;
+}
+export function runPlan(e, i = 0) {
+  const seg = segmentAt(e, i);
+  if (seg)
+    return { meters: seg.meters || null, timed: seg.timed || null, unit: seg.meters ? "m" : "mi", trial: false, type: seg.type };
   const p = e.prescription,
     dist = /(\d+(?:\.\d+)?)\s*(m|miles?|mi)\b/i.exec(p);
   const time = /(\d+(?:\.\d+)?)\s*(min|sec)\b/i.exec(p);
@@ -72,18 +90,29 @@ export function runPlan(e) {
   const meters = dist ? (/^m$/i.test(dist[2]) ? Number(dist[1]) : Number(dist[1]) * 1609.34) : null;
   return { meters, timed, unit: dist && /^m$/i.test(dist[2]) ? "m" : "mi", trial: e.exerciseId === "2-mile-time-trial" };
 }
-export function paceType(e) {
+export function paceType(e, i = 0) {
+  const seg = segmentAt(e, i);
+  if (seg) return seg.type;
   const t = /^(E|M|T|I|R)\b/.exec(e.intensity);
   if (t) return t[1];
   if (/2-mile pace/i.test(e.intensity)) return "2M";
   return e.exerciseId === "long-easy-run" || /easy/i.test(e.exerciseId) ? "E" : null;
 }
 const RPE = { E: "RPE 3-4", M: "RPE 5-6", T: "RPE 6-7", I: "RPE 8-9", R: "fast, relaxed", "2M": "RPE 8-9" };
-export function paceLine(vdot, e) {
-  const t = paceType(e),
-    plan = runPlan(e);
+export function paceLines(vdot, e) {
+  if (!e.segments) return [paceLine(vdot, e)].filter(Boolean);
+  let i = 0;
+  return e.segments.map((seg) => {
+    const line = paceLine(vdot, e, i);
+    i += seg.sets;
+    return line;
+  });
+}
+export function paceLine(vdot, e, i = 0) {
+  const t = paceType(e, i),
+    plan = runPlan(e, i);
   if (!t || !(vdot > 0) || plan.trial) return "";
-  const rpe = (/RPE [\d.\-]+/.exec(e.intensity) || [RPE[t]])[0];
+  const rpe = ((!e.segments || t === "T") && /RPE [\d.\-]+/.exec(e.intensity)) ? /RPE [\d.\-]+/.exec(e.intensity)[0] : RPE[t];
   if (t === "E") {
     const b = C.paceBand(vdot, "E");
     return `${C.clock(b[0])}-${C.clock(b[1])} /mi · ${rpe}`;
@@ -127,7 +156,7 @@ function base(store, program, s, e, slot, date, vdot) {
 export function setRecord(store, program, s, e, slot, v, date, vdot) {
   const r = base(store, program, s, e, slot, date, vdot);
   if (e.kind === "run") {
-    const plan = runPlan(e);
+    const plan = runPlan(e, slot.index);
     r.runMetricsVersion = 1;
     r.distanceUnit = v.unit || plan.unit;
     r.distance = num(v.distance) ?? (plan.trial ? 2 : null);
@@ -140,7 +169,7 @@ export function setRecord(store, program, s, e, slot, v, date, vdot) {
     return r;
   }
   r.load = num(v.load);
-  r.reps = num(v.reps) ?? (r.load != null || num(v.rpe) != null ? prescribedReps(e) : null);
+  r.reps = num(v.reps) ?? (r.load != null || num(v.rpe) != null ? prescribedReps(e, slot.index) : null);
   r.rpe = num(v.rpe);
   if (v.distance != null && v.distance !== "") r.distance = num(v.distance);
   else if (e.kind === "strength" && groupOf(e) === "carry" && r.load != null) {

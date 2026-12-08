@@ -95,6 +95,46 @@ console.log("incline saved:", saved);
 assert.equal(saved.length, n);
 // Z press top set must NOT carry into back-offs
 assert.equal(await page.locator('[data-section="b-barbell-z-press"] [data-set="1"] [data-f=load]').inputValue(), "");
+// Block 2: open from Settings, program shows exactly as written
+await page.click('[data-tab="Settings"]');
+await page.click('[data-block="athletic-strength-8-block2"]');
+assert.match(await page.textContent("h1"), /Upper Strength \| Strict Press/);
+assert.match(await page.textContent(".date"), /Block 2/);
+const rows = page.locator('[data-section="b-barbell-strict-press"] [data-set]');
+assert.equal(await rows.count(), 6);
+assert.equal(await rows.nth(0).locator("[data-f=reps]").getAttribute("placeholder"), "6");
+assert.equal(await rows.nth(4).locator("[data-f=reps]").getAttribute("placeholder"), "2");
+assert.equal(await rows.nth(5).locator("[data-f=rpe]").count(), 1);
+await rows.nth(0).locator("[data-f=load]").fill("95");
+await page.waitForTimeout(800);
+assert.equal(await rows.nth(5).locator("[data-f=load]").inputValue(), "95");
+await rows.nth(2).locator("[data-f=load]").fill("105");
+await rows.nth(4).locator("[data-f=load]").fill("115");
+await rows.nth(5).locator("[data-f=rpe]").fill("7");
+await page.waitForTimeout(800);
+const sp = await page.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.type === "set" && r.sessionId.startsWith("athletic-strength-8-block2") && r.status === "done").map((r) => `${r.slot}:${r.load}x${r.reps}${r.rpe ? "@" + r.rpe : ""}`));
+console.log("strict press:", sp.join(" "));
+assert.deepEqual([...sp].sort(), ["0:95x6", "1:95x6", "2:105x4", "3:105x4", "4:115x2", "5:115x2@7"]);
+// Wednesday top set: no back-off calculator in percent mode, set rows are 4
+await page.click('[data-day="Wednesday"]');
+assert.equal(await page.locator('[data-section="b-ssb-squat"] [data-set]').count(), 4);
+assert.equal(await page.locator("[data-back]").count(), 0);
+// Week 7 Tuesday: three timed reps then four 200s
+for (let i = 0; i < 6; i++) await page.click('[data-wk="1"]');
+await page.click('[data-day="Tuesday"]');
+const seg = page.locator('[data-section="work-cruise-interval-reps"] .sets.rep');
+assert.equal(await seg.count(), 7);
+assert.equal(await seg.nth(0).locator("[data-f=distance]").count(), 1);
+assert.equal(await seg.nth(3).locator("[data-f=time]").count(), 1);
+console.log("segment paces:", await page.locator(".pace").allTextContents());
+await seg.nth(3).locator("[data-f=time]").fill("0:46");
+await page.waitForTimeout(800);
+// back to block 1: previous data untouched
+await page.click('[data-tab="Settings"]');
+await page.click('[data-block="athletic-strength-8"]');
+assert.match(await page.textContent(".date"), /Block 1/);
+const b1 = await page.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.type === "set" && r.sessionId.startsWith("athletic-strength-8:") && r.status === "done").length);
+assert.ok(b1 > 100, "block 1 records still present: " + b1);
 // Settings
 await page.click('[data-tab="Settings"]');
 await page.screenshot({ path: "/tmp/shots/settings.png", fullPage: true });

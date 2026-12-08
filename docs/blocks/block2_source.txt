@@ -1,0 +1,731 @@
+FLYFIGHTWIN BLOCK 2: 8-WEEK ATHLETIC STRENGTH + STRONGMAN (master, draft, not merged)
+Athletes: Zack (z) and Hannah (h). Format: group. exercise | prescription | intensity | rest. Rest days omitted.
+Load basis: main barbell lifts as % of true 1RM (RPE in parentheses). SSB squat, front squat and deadlift % from last block's best logged top set (e1RM via RPE chart). Strict press Week 1 set by RPE; e1RM from the top pair, % from Week 2. All runs from current VDOT.
+Accessories: double progression inside the rep range; add load once all sets hit the top of the range.
+Week 8: deload doses plus 2-mile time trial (Tue). Rebase e1RMs from the best top set of the block: strict press and deadlift from Week 7, SSB squat and front squat from Week 4.
+Warm-up sets to working load on any barbell lift as needed (not written out beyond the listed ramps).
+Main lifts, autoregulation: top set 1+ RPE over target, back-offs -5%; 2+ over or form breaks, back-offs -10% or drop one set; 1+ under, add 2.5-5% next session. If top sets run 1+ RPE over target in 2 straight sessions, flag it.
+
+======== ZACK ========
+
+WEEK 1
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 3 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 (one load per pair, heaviest last) | Set by RPE: 6s RPE 5-6, 4s RPE 6, 2s RPE 6.5-7; log the top pair for e1RM | rest 2-3 min
+  C1. Weighted chin-up | 3 x 5-8 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 3 x 8-10 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 8 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 3 x 12-15 reps | 2 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. Cruise interval | 4 x 5 min | T (current VDOT) / RPE 6-7 | rest 1 min easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. SSB squat | Top 5 + 3x5 | Top 78% (RPE 7); back-offs 74% (RPE 6) | rest 3 min
+  C. Conventional deadlift (EMOM) | 8 x 2, one set every minute | 72% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 4 x 10-12 reps | 2 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 3 x 20 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 40 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 6 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (175 lb) | 5 x 3, alternate shoulders | RPE 7; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 4 x 3 | RPE 7; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 3 rounds x 20 yd each way | RPE 7; steady | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 3 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 6 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 2
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 3 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 | 6s @ 72% (RPE 6); 4s @ 80% (RPE 6.5); 2s @ 86% (RPE 7) | rest 2-3 min
+  C1. Weighted chin-up | 3 x 5-8 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 3 x 8-10 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 8 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 3 x 12-15 reps | 2 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. Repetition run | 8 x 200 m | R (current VDOT); fast, relaxed | rest 200 m easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. SSB squat | Top 4 + 3x4 | Top 82% (RPE 7.5); back-offs 77% (RPE 6) | rest 3 min
+  C. Conventional deadlift (EMOM) | 8 x 2, one set every minute | 75% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 4 x 10-12 reps | 2 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 3 x 20 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 40 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 6 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (175 lb) | 5 x 3, alternate shoulders | RPE 7; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 4 x 3 | RPE 7; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 3 rounds x 20 yd each way | RPE 7; steady | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 3 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 6 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 3
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 3 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 | 6s @ 73% (RPE 6); 4s @ 81% (RPE 7); 2s @ 87% (RPE 7.5) | rest 2-3 min
+  C1. Weighted chin-up | 3 x 5-8 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 3 x 8-10 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 10 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 3 x 12-15 reps | 2 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. Interval run | 5 x 3 min | I (current VDOT) / RPE 8-9 | rest 2 min easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. SSB squat | Top 3 + 3x3 | Top 86% (RPE 8); back-offs 80% (RPE 6) | rest 3 min
+  C. Conventional deadlift (EMOM) | 6 x 2, one set every minute | 78% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 4 x 10-12 reps | 2 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 3 x 25 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 40 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 6 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (175 lb) | 5 x 3, alternate shoulders | RPE 7; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 4 x 3 | RPE 7.5; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 3 rounds x 20 yd each way | RPE 7; steady | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 3 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 6 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 4
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 3 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 | 6s @ 74% (RPE 6); 4s @ 82% (RPE 7.5); 2s @ 88% (RPE 7.5) | rest 2-3 min
+  C1. Weighted chin-up | 3 x 5-8 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 3 x 8-10 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 10 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 3 x 12-15 reps | 2 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. Tempo run | 20 min continuous | T (current VDOT) / RPE 6-7 | rest No recovery
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. SSB squat | Top 2 + 3x3 | Top 89% (RPE 8); back-offs 82% (RPE 6.5) | rest 3 min
+  C. Conventional deadlift (EMOM) | 6 x 2, one set every minute | 80% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 4 x 10-12 reps | 2 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 3 x 25 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 44 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 6 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (175 lb) | 5 x 3, alternate shoulders | RPE 7; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 4 x 3 | RPE 7.5; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 3 rounds x 20 yd each way | RPE 7; steady | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 3 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 6.5 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 5
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 / 1 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 3 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press | Top 3 + 3x3 | Top 86% (RPE 8); back-offs 80% (RPE 6) | rest 2-3 min
+  C1. Weighted chin-up | 3 x 5-8 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 3 x 8-10 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 10-12 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 3 x 12-15 reps | 2 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. Interval run | 4 x 4 min | I (current VDOT) / RPE 8-9 | rest 3 min easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deadlift Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Conventional deadlift | Top 3 + 2x3 | Top 86% (RPE 8); back-offs 80% (RPE 6) | rest 3 min
+  C. Reverse SSB squat | 3 x 3 | RPE 7 | rest 2-3 min
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 4 x 10-12 reps | 2 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 3 x 30 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 44 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 6 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (200 lb) | 5 x 2, alternate shoulders | RPE 7.5-8; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 5 x 2 | RPE 7.5; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7.5 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 3 rounds x 20 yd each way | RPE 7-8; same load, faster than Weeks 1-4 | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 3 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 6.5 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 6
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 / 1 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 3 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press | Top 2 + 3x2 | Top 90% (RPE 8.5); back-offs 84% (RPE 6) | rest 2-3 min
+  C1. Weighted chin-up | 3 x 5-8 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 3 x 8-10 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 12 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 3 x 12-15 reps | 2 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. 2-mile pace run | 6 x 400 m | Current 2-mile pace; even splits | rest 400 m easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deadlift Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Conventional deadlift | Top 2 + 2x2 | Top 89% (RPE 8); back-offs 83% (RPE 6) | rest 3 min
+  C. Reverse SSB squat | 3 x 3 | RPE 7 | rest 2-3 min
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 4 x 10-12 reps | 2 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 3 x 30 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 44 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 6 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (200 lb) | 5 x 2, alternate shoulders | RPE 7.5-8; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 5 x 2 | RPE 8; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7.5 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 3 rounds x 20 yd each way | RPE 7-8; same load, faster than Weeks 1-4 | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 3 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 6.5 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 7
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 / 1 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 3 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press | Top 1 + 3x2 | Top 92% (RPE 8); back-offs 85% (RPE 6.5) | rest 2-3 min
+  C1. Weighted chin-up | 3 x 5-8 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 3 x 8-10 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 12 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 3 x 12-15 reps | 2 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. Cruise interval + reps | 3 x 6 min, then 4 x 200 m | T (current VDOT) / RPE 6-7; 200s at R | rest 1 min jog after T; 200 m jog after 200s
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deadlift Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Conventional deadlift | Top 1 + 2x2 | Top 92% (RPE 8); back-offs 85% (RPE 6.5) | rest 3 min
+  C. Reverse SSB squat | 3 x 3 | RPE 7.5 | rest 2-3 min
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 4 x 10-12 reps | 2 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 3 x 30 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 40 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 6 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (200 lb) | 5 x 2, alternate shoulders | RPE 7.5-8; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 5 x 2 | RPE 8; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7.5 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 3 rounds x 20 yd each way | RPE 7-8; same load, faster than Weeks 1-4 | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 3 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 6 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 8
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. Med-ball chest pass | 2 x 5 | Max intent; full reset each rep | rest 75 sec
+  B. Barbell strict press | 3x3 | 76% (RPE 5); deload, crisp bar speed | rest 2-3 min
+  C1. Weighted chin-up | 2 x 5-8 reps | 3-4 RIR | rest Pair C: 90 sec
+  C2. Flat dumbbell bench press | 2 x 8-10 reps | 3-4 RIR | rest Pair C: 90 sec
+  D1. Chest-supported T-bar row | 2 x 10-12 reps | 3-4 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 2 x 8 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E1. Cable rope face pull | 2 x 12-15 reps | 3-4 RIR | rest Pair E: 60 sec
+  E2. Half-kneeling cable lift (low-to-high) | 2 x 8/side | Hips and ribs square; smooth | rest Pair E: 60 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 10 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
+  WORK. 2-mile time trial | 2-mile time trial | Strong, even pacing | rest No recoveries
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deload
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. Light sled drag | 2 x 20 yd backward + 2 x 20 yd forward | RPE 4-5; smooth | rest 30-45 sec
+  A. Broad jump + stick | 2 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 | Progressive; never to fatigue | rest 60-120 sec
+  B. SSB squat | 2 x 3 | 75% (RPE 5); deload | rest 3 min
+  C. Conventional deadlift | 3 x 3 | 75% (RPE 5); deload | rest 3 min
+  D1. Rear-foot-elevated split squat | 2 x 6-8/leg | 3-4 RIR | rest Pair D: 90 sec
+  D2. Neutral-grip lat pulldown (cable) | 2 x 10-12 reps | 3-4 RIR | rest Pair D: 90 sec
+  E1. Dumbbell single-leg RDL | 2 x 8/leg | 3-4 RIR | rest Pair E: 75 sec
+  E2. Copenhagen side plank | 2 x 20 sec/side | Long body; hips stacked | rest Pair E: 75 sec
+Thu | Easy Aerobic
+  RUN. Easy running | 30 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag to shoulder (175 lb) | 3 x 2, alternate shoulders | RPE 6; fast extension, reset each rep | rest 2 min
+  B. Barbell push jerk | 3 x 2 | RPE 6; fast dip and drive | rest 2 min
+  C. Barbell Pendlay row | 3 x 5 | RPE 6 | rest 2 min
+  D1. Sled push out + hand-over-hand rope pull back | 2 rounds x 20 yd each way | RPE 6 | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 2 x 25 yd/side | RPE 6; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging leg raise | 2 x 8-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 4 miles | E (current VDOT); comfortable and conversational | rest Continuous
+
+======== HANNAH ========
+
+WEEK 1
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 3 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 (one load per pair, heaviest last) | Set by RPE: 6s RPE 5-6, 4s RPE 6, 2s RPE 6.5-7; log the top pair for e1RM | rest 2-3 min
+  C1. Pull-up | 3 x 4-6 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 3 x 8-12 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 8 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 3 x 12-15 reps | 2 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. Cruise interval | 3 x 5 min | T (current VDOT) / RPE 6-7 | rest 90 sec easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Front squat | Top 5 + 3x5 | Top 78% (RPE 7); back-offs 74% (RPE 6) | rest 3 min
+  C. Conventional deadlift (EMOM) | 8 x 2, one set every minute | 72% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 4 x 10-12 reps | 2 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 3 x 12-15/leg | 2 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 3 x 20 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 3 x 8-12 reps | 2 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 38 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (125 lb) | 5 x 3 | RPE 7; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 4 x 5/side | RPE 7; fast | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 3 x 15 yd simulated | RPE 7; steady; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging knee raise | 3 x 10-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 50 min | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 2
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 3 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 | 6s @ 72% (RPE 6); 4s @ 80% (RPE 6.5); 2s @ 86% (RPE 7) | rest 2-3 min
+  C1. Pull-up | 3 x 4-6 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 3 x 8-12 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 8 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 3 x 12-15 reps | 2 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. Repetition run | 6 x 200 m | R (current VDOT); fast, relaxed | rest 200 m walk/jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Front squat | Top 4 + 3x4 | Top 82% (RPE 7.5); back-offs 77% (RPE 6) | rest 3 min
+  C. Conventional deadlift (EMOM) | 8 x 2, one set every minute | 75% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 4 x 10-12 reps | 2 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 3 x 12-15/leg | 2 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 3 x 20 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 3 x 8-12 reps | 2 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 38 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (125 lb) | 5 x 3 | RPE 7; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 4 x 5/side | RPE 7; fast | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 3 x 15 yd simulated | RPE 7; steady; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging knee raise | 3 x 10-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 50 min | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 3
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 3 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 | 6s @ 73% (RPE 6); 4s @ 81% (RPE 7); 2s @ 87% (RPE 7.5) | rest 2-3 min
+  C1. Pull-up | 3 x 4-6 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 3 x 8-12 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 10 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 3 x 12-15 reps | 2 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. Cruise interval | 4 x 5 min | T (current VDOT) / RPE 6-7 | rest 90 sec easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Front squat | Top 3 + 3x3 | Top 86% (RPE 8); back-offs 80% (RPE 6) | rest 3 min
+  C. Conventional deadlift (EMOM) | 6 x 2, one set every minute | 78% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 4 x 10-12 reps | 2 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 3 x 12-15/leg | 2 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 3 x 25 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 3 x 8-12 reps | 2 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 38 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (125 lb) | 5 x 3 | RPE 7; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 4 x 5/side | RPE 7.5; fast | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 3 x 15 yd simulated | RPE 7; steady; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging knee raise | 3 x 10-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 50 min | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 4
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 3 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press (ascending pairs) | 2x6, 2x4, 2x2 | 6s @ 74% (RPE 6); 4s @ 82% (RPE 7.5); 2s @ 88% (RPE 7.5) | rest 2-3 min
+  C1. Pull-up | 3 x 4-6 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 3 x 8-12 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 10 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 3 x 12-15 reps | 2 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. Interval run | 4 x 3 min | I (current VDOT) / RPE 8-9 | rest 3 min easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Squat Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Front squat | Top 2 + 3x3 | Top 89% (RPE 8); back-offs 82% (RPE 6.5) | rest 3 min
+  C. Conventional deadlift (EMOM) | 6 x 2, one set every minute | 80% (RPE 5); crisp, reset each double | rest EMOM
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 4 x 10-12 reps | 2 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 3 x 12-15/leg | 2 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 3 x 25 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 3 x 8-12 reps | 2 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 42 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (125 lb) | 5 x 3 | RPE 7; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 4 x 5/side | RPE 7.5; fast | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 3 x 20 yd simulated | RPE 7; steady; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 7-8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging knee raise | 3 x 10-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 55 min | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 5
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 / 1 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 3 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press | Top 3 + 3x3 | Top 86% (RPE 8); back-offs 80% (RPE 6) | rest 2-3 min
+  C1. Pull-up | 3 x 4-6 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 3 x 8-12 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 10-12 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 3 x 12-15 reps | 2 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. Interval run | 5 x 3 min | I (current VDOT) / RPE 8-9 | rest 3 min easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deadlift Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Conventional deadlift | Top 3 + 2x3 | Top 86% (RPE 8); back-offs 80% (RPE 6) | rest 3 min
+  C. Paused front squat (2 sec) | 3 x 3 | RPE 7 | rest 2-3 min
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 4 x 10-12 reps | 2 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 3 x 12-15/leg | 2 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 3 x 30 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 3 x 8-12 reps | 2 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 42 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (150 lb) | 5 x 2 | RPE 7.5-8; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 4 x 4/side | RPE 7.5; fast | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7.5 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 3 x 20 yd simulated | RPE 7-8; same load, faster than Weeks 1-4; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 8; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging knee raise | 3 x 10-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 55 min | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 6
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 / 1 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 3 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press | Top 2 + 3x2 | Top 90% (RPE 8.5); back-offs 84% (RPE 6) | rest 2-3 min
+  C1. Pull-up | 3 x 4-6 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 3 x 8-12 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 12 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 3 x 12-15 reps | 2 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. 2-mile pace run | 6 x 400 m | Current 2-mile pace; even splits | rest 2 min easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deadlift Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Conventional deadlift | Top 2 + 2x2 | Top 89% (RPE 8); back-offs 83% (RPE 6) | rest 3 min
+  C. Paused front squat (2 sec) | 3 x 3 | RPE 7 | rest 2-3 min
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 4 x 10-12 reps | 2 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 3 x 12-15/leg | 2 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 3 x 30 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 3 x 8-12 reps | 2 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 42 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (150 lb) | 5 x 2 | RPE 7.5-8; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 4 x 4/side | RPE 8; fast | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7.5 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 3 x 20 yd simulated | RPE 7-8; same load, faster than Weeks 1-4; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 8; tall, no lean | rest Pair D: 90-120 sec
+  E. Sit-up | 2 x 30 sec | Smooth, submaximal cadence | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 55 min | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 7
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 / 1 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 3 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press | Top 1 + 3x2 | Top 92% (RPE 8); back-offs 85% (RPE 6.5) | rest 2-3 min
+  C1. Pull-up | 3 x 4-6 reps | 2 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 3 x 8-12 reps | 2 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 4 x 10-12 reps | 2 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 3 x 12 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 3 x 12-15 reps | 2 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 3 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. Cruise interval | 3 x 7 min | T (current VDOT) / RPE 6-7 | rest 90 sec easy jog
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deadlift Focus
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 3 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 / 1 / 1 | Progressive; never to fatigue | rest 60-120 sec
+  B. Conventional deadlift | Top 1 + 2x2 | Top 92% (RPE 8); back-offs 85% (RPE 6.5) | rest 3 min
+  C. Paused front squat (2 sec) | 3 x 3 | RPE 7.5 | rest 2-3 min
+  D1. Rear-foot-elevated split squat | 3 x 6-8/leg | 2 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 4 x 10-12 reps | 2 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 3 x 12-15/leg | 2 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 3 x 8/leg | 2 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 3 x 30 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 3 x 8-12 reps | 2 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 38 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (150 lb) | 5 x 2 | RPE 7.5-8; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 4 x 4/side | RPE 8; fast | rest 2 min
+  C. Barbell Pendlay row | 4 x 5 | RPE 7.5 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 3 x 20 yd simulated | RPE 7-8; same load, faster than Weeks 1-4; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 3 x 25 yd/side | RPE 8; tall, no lean | rest Pair D: 90-120 sec
+  E. Sit-up | 2 x 30 sec | Smooth, submaximal cadence | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 50 min | E (current VDOT); comfortable and conversational | rest Continuous
+
+WEEK 8
+Mon | Upper Strength | Strict Press
+  WU. Easy cardio | 5 min | RPE 2-3 | rest -
+  WU. Scap push-up + band pull-apart + Lu raise | 10 + 15 + 12-15 | Controlled; Lu raise light | rest 15 sec between
+  WU. Strict press ramp-up | 8 / 5 / 3 | Progressive, no grind | rest 60-90 sec
+  A. VOLTRA Damper split-stance punch press | 2 x 4/side | Damper; max intent, fast | rest 75 sec
+  B. Barbell strict press | 3x3 | 76% (RPE 5); deload, crisp bar speed | rest 2-3 min
+  C1. Pull-up | 2 x 4-6 reps | 3-4 RIR | rest Pair C: 90 sec
+  C2. Feet-elevated push-up | 2 x 8-12 reps | 3-4 RIR | rest Pair C: 90 sec
+  D1. Chest-supported dumbbell row (incline bench) | 2 x 10-12 reps | 3-4 RIR | rest Pair D: 75 sec
+  D2. Body saw (sliders) | 2 x 8 reps | Controlled; ribs down | rest Pair D: 75 sec
+  E. VOLTRA rope face pull | 2 x 12-15 reps | 3-4 RIR; high anchor | rest 60 sec
+  F. Half-kneeling VOLTRA cable lift (low-to-high) | 2 x 8/side | Hips and ribs square; smooth; low anchor | rest 45 sec
+Tue | Quality Run | Daniels-Informed
+  WU. Easy running | 12 min | E (current VDOT); conversational | rest -
+  WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
+  WORK. 2-mile time trial | 2-mile time trial | Strong, even pacing | rest No recoveries
+  CD. Easy running | 10 min | E (current VDOT); conversational | rest -
+Wed | Lower Strength | Deload
+  WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
+  WU. VOLTRA resisted backward step-outs | 4 out-and-back sequences | RPE 4-5; short controlled steps | rest 30-45 sec
+  A. Broad jump + stick | 2 x 3 | Max quality; stick and reset | rest 75 sec
+  RAMP. Main lift ramp-up | 5 / 3 / 2 | Progressive; never to fatigue | rest 60-120 sec
+  B. Front squat | 2 x 3 | 75% (RPE 5); deload | rest 3 min
+  C. Conventional deadlift | 3 x 3 | 75% (RPE 5); deload | rest 3 min
+  D1. Rear-foot-elevated split squat | 2 x 6-8/leg | 3-4 RIR | rest Tri-set D
+  D2. Kneeling VOLTRA lat pulldown | 2 x 10-12 reps | 3-4 RIR | rest Tri-set D
+  D3. Single-leg calf raise (bent and straight knee, alternate sets) | 2 x 12-15/leg | 3-4 RIR; full range, 1 sec pause at top | rest Tri-set D: 90 sec after D3
+  E1. Dumbbell single-leg RDL | 2 x 8/leg | 3-4 RIR | rest Tri-set E
+  E2. Copenhagen side plank (short lever, knee on bench) | 2 x 20 sec/side | Long body; hips stacked | rest Tri-set E
+  E3. Slider hamstring curl (towel if no slider) | 2 x 8-12 reps | 3-4 RIR | rest Tri-set E: 75 sec after E3
+Thu | Easy Aerobic
+  RUN. Easy running | 30 min | E (current VDOT); conversational (RPE 3-4) | rest Continuous
+  FIN. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec easy
+Fri | Power + Strongman | Sandbag + Sled
+  WU. Easy movement + hips/shoulders | 5 min + 8 reps per joint | Dynamic | rest -
+  WU. Sandbag ramp-up | 2-3 easy reps lighter bag, 1-2 reps working bag | Technical; no grind | rest 60-90 sec
+  A. Sandbag box squat to triple extension (100-125 lb) | 3 x 2 | RPE 6; drive to full extension | rest 2 min
+  B. Single-arm dumbbell push press | 2 x 4/side | RPE 6; fast | rest 2 min
+  C. Barbell Pendlay row | 3 x 5 | RPE 6 | rest 2 min
+  D1. VOLTRA Sled Pull Mode | 2 x 12 yd simulated | RPE 6; secure low anchor | rest Pair D: 90-120 sec
+  D2. Heavy dumbbell suitcase carry | 2 x 25 yd/side | RPE 6; tall, no lean | rest Pair D: 90-120 sec
+  E. Hanging knee raise | 2 x 10-12 reps | Controlled; no swing | rest 60 sec
+Sat | Long Aerobic
+  RUN. Long easy run | 40 min | E (current VDOT); comfortable and conversational | rest Continuous

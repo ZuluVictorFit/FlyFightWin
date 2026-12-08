@@ -77,8 +77,10 @@ export function validateProgram(p) {
         e.setsText.split("+").reduce((n, x) => n + Number(x.trim()), 0)
       )
         fail("set count disagrees with source text");
-      const top = e.prescription.match(/Top (\d+) \+ (\d+)x(\d+)/),
-        back = e.intensity.match(/back (\d+)(?:-(\d+))?%/),
+      const pct = e.top?.loadBasis === "e1rm-percent",
+        pctM = e.intensity.match(/^Top (\d+)% \(RPE (\d+(?:\.\d+)?)\); back-offs (\d+)% \(RPE (\d+(?:\.\d+)?)\)/),
+        top = e.prescription.match(/Top (\d+) \+ (\d+)x(\d+)/),
+        back = pct ? null : e.intensity.match(/back (\d+)(?:-(\d+))?%/),
         rpe = e.intensity.match(/RPE (\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?/),
         rir = e.intensity.match(/(\d+)(?:-\d+)? RIR/),
         rep = e.prescription.match(/^(\d+)(?:-(\d+))?\s*(?:reps|\/|jumps)/);
@@ -89,9 +91,15 @@ export function validateProgram(p) {
             e.top.backSets !== +top[2] ||
             e.top.backReps !== +top[3] ||
             e.sets !== 1 + e.top.backSets ||
-            !back ||
-            e.top.backPercent[0] !== +back[1] ||
-            e.top.backPercent[1] !== +(back[2] || back[1])))
+            (pct
+              ? !pctM ||
+                e.top.topPercent !== +pctM[1] ||
+                e.top.topRpe !== +pctM[2] ||
+                e.top.backPercentE1rm !== +pctM[3] ||
+                e.top.backRpe !== +pctM[4]
+              : !back ||
+                e.top.backPercent[0] !== +back[1] ||
+                e.top.backPercent[1] !== +(back[2] || back[1]))))
       )
         fail("top/back-off metadata disagrees with prescription");
       if (
