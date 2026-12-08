@@ -48,6 +48,9 @@ function runKind(e) {
   if (e.sets > 1 && plan.timed) return "reps-time";
   return "run";
 }
+function rampHtml(e) {
+  return `<section class="ex"><h3>${esc(e.name)}</h3><p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p></section>`;
+}
 function exerciseHtml(s, e) {
   const tracked = L.isTracked(store, st.athlete, e);
   const pace = e.kind === "run" ? L.paceLine(vdot(), e) : "";
@@ -99,8 +102,8 @@ function renderToday() {
   const firstWork = s.exercises.findIndex((e) => !e.warmup), lastWork = s.exercises.findLastIndex((e) => !e.warmup);
   const warm = s.exercises.filter((e, i) => e.warmup && (firstWork < 0 || i < firstWork));
   const cool = s.exercises.filter((e, i) => e.warmup && firstWork >= 0 && i > lastWork);
-  const work = s.exercises.filter((e) => !e.warmup);
-  const list = (title, xs) => xs.length ? `<details><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
+  const work = firstWork < 0 ? [] : s.exercises.slice(firstWork, lastWork + 1); // keeps in-session ramp-ups in their programmed spot
+  const list = (title, xs) => xs.length ? `<details open><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
     : "";
@@ -108,7 +111,7 @@ function renderToday() {
   <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p><h1>${esc(s.title)}</h1>${empty}
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
   ${list("Warm-up", warm)}
-  ${work.map((e) => exerciseHtml(s, e)).join("")}
+  ${work.map((e) => (e.warmup ? rampHtml(e) : exerciseHtml(s, e))).join("")}
   ${list("Cool-down", cool)}`;
 }
 function renderProgress() {
