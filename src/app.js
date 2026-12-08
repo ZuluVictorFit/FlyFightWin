@@ -2,6 +2,7 @@ import * as M from "./model.js";
 import * as C from "./calculations.js";
 import * as L from "./live.js";
 import { effectiveSession } from "./program.js";
+import { targetLine } from "./targets.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) =>
@@ -104,7 +105,7 @@ function exerciseHtml(s, e) {
     body = `${back}${rows.join("")}<p class="last">${esc(lastTop(e, s))}</p>`;
   }
   const label = e.group && !/^(A|B|C|D|E|F|RUN|WORK)$/.test(e.group) ? `<span class="tag">${esc(e.group)}</span>` : e.group ? `<span class="tag">${esc(e.group)}</span>` : "";
-  return `<section class="ex" data-section="${esc(e.id)}"><h3>${esc(e.name)}${label}</h3><p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p>${paces.map((x) => `<p class="pace">${esc(x)}</p>`).join("")}${e.rest && e.rest !== "-" ? `<p class="hint">Rest ${esc(e.rest)}</p>` : ""}${body}</section>`;
+  return `<section class="ex" data-section="${esc(e.id)}"><h3>${esc(e.name)}${label}</h3><p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p>${paces.map((x) => `<p class="pace">${esc(x)}</p>`).join("")}${(() => { const tl = targetLine(store, blocks, { ...block, weeks: program.weeks }, s, e); return tl ? `<p class="derived">${esc(tl)}</p>` : ""; })()}${e.rest && e.rest !== "-" ? `<p class="hint">Rest ${esc(e.rest)}</p>` : ""}${body}</section>`;
 }
 function renderToday() {
   const s = session();
