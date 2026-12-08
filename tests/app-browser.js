@@ -18,6 +18,7 @@ assert.match(await page.textContent("#notice"), /Restored/);
 // Go to Week 4 Monday
 await page.evaluate(() => localStorage.removeItem("flyfightwin.resume"));
 await page.reload(); await page.waitForSelector("h1");
+await page.click('[data-day="Monday"]');
 console.log("title:", await page.textContent("h1"), "|", await page.textContent(".wk span"));
 // Only Z press and main tracked by default; check incline has no inputs
 assert.equal(await page.locator('[data-section="c1-incline-dumbbell-bench"] input').count(), 0);
@@ -43,6 +44,8 @@ await page.locator('[data-section="b-barbell-z-press"] [data-set="0"] [data-f=rp
 await page.waitForTimeout(700);
 // Tuesday run
 await page.click('[data-day="Tuesday"]');
+const sums = await page.locator("details > summary").allTextContents();
+assert.ok(sums.some((x) => x.startsWith("Warm-up")) && sums.some((x) => x.startsWith("Cool-down")), JSON.stringify(sums));
 console.log("tue:", await page.textContent("h1"));
 console.log(await page.locator(".pace").allTextContents());
 await page.screenshot({ path: "/tmp/shots/run.png", fullPage: true });

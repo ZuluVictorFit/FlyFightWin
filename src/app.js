@@ -96,15 +96,20 @@ function renderToday() {
   const s = session();
   const date = L.dateFor(store, s);
   const dayBtns = L.DAYS.map((d) => `<button data-day="${d}" ${d === st.day ? 'aria-current="true"' : ""}>${d.slice(0, 3)}</button>`).join("");
-  const warm = s.exercises.filter((e) => e.warmup), work = s.exercises.filter((e) => !e.warmup);
+  const firstWork = s.exercises.findIndex((e) => !e.warmup), lastWork = s.exercises.findLastIndex((e) => !e.warmup);
+  const warm = s.exercises.filter((e, i) => e.warmup && (firstWork < 0 || i < firstWork));
+  const cool = s.exercises.filter((e, i) => e.warmup && firstWork >= 0 && i > lastWork);
+  const work = s.exercises.filter((e) => !e.warmup);
+  const list = (title, xs) => xs.length ? `<details><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
     : "";
   return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= 8 ? "disabled" : ""}>›</button></div><button class="who" data-act="who">${NAMES[st.athlete]}</button></div>
   <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p><h1>${esc(s.title)}</h1>${empty}
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
-  ${warm.length ? `<details><summary>Warm-up · ${warm.length}</summary><ul>${warm.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : ""}
-  ${work.map((e) => exerciseHtml(s, e)).join("")}`;
+  ${list("Warm-up", warm)}
+  ${work.map((e) => exerciseHtml(s, e)).join("")}
+  ${list("Cool-down", cool)}`;
 }
 function renderProgress() {
   const mine = store.records.filter((r) => r.type === "set" && r.athlete === st.athlete && r.status === "done");
