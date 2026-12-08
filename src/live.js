@@ -192,7 +192,7 @@ export function promoteDrafts(store, program) {
     next = put(next, { ...sessionRecord(next, program, snap, "completed", d.date), prescriptionSnapshot: M.clone(snap), programVersion: d.programVersion });
     for (const [id, v] of Object.entries(d.sets)) {
       if (!v.checked) continue;
-      const [, , exId, slotKey] = id.split(":");
+      const [exId, slotKey] = id.slice(`set:${sid}:`.length).split(":");
       const e = snap.exercises.find((x) => x.id === exId);
       if (!e || next.records.some((r) => r.id === id)) continue;
       const slot = M.setSlots(e).find((x) => x.key === slotKey);

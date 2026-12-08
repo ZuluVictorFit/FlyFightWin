@@ -71,3 +71,18 @@ test("time-based reps log distance per rep; HR-only and empty trial rows behave"
   st = L.saveSet(st, program, s, e, 3, { hr: "" }, 44.8);
   assert.equal(st.records.filter((r) => r.type === "set" && r.status === "done").length, 1);
 });
+test("unfinished drafts become real records (ids contain a colon in the session id)", () => {
+  const st = store(), s = sess("athletic-strength-8:w3-monday-z"), e = ex(s, "b-barbell-z-press");
+  st.drafts = {
+    [s.id]: {
+      date: "2026-12-01", programVersion: program.id, prescriptionSnapshot: M.clone(s),
+      sets: { [`set:${s.id}:${e.id}:0`]: { checked: true, load: "135", reps: "5", rpe: "8", date: "2026-12-01" } },
+    },
+  };
+  const out = L.promoteDrafts(st, program);
+  const r = out.records.find((x) => x.type === "set" && x.status === "done");
+  assert.ok(r, "set record created");
+  assert.equal(r.exerciseId, "barbell-z-press");
+  assert.equal(r.load, 135);
+  assert.equal(out.drafts, undefined);
+});
