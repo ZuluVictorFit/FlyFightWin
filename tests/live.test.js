@@ -86,3 +86,14 @@ test("unfinished drafts become real records (ids contain a colon in the session 
   assert.equal(r.load, 135);
   assert.equal(out.drafts, undefined);
 });
+
+test("clockMask builds m:ss from digits typed on the numeric keypad", async () => {
+  const { clockMask } = await import("../src/live.js");
+  assert.equal(clockMask("7"), "0:07");
+  assert.equal(clockMask("74"), "0:74");
+  assert.equal(clockMask("745"), "7:45");
+  assert.equal(clockMask("1230"), "12:30");
+  assert.equal(clockMask("7:45"), "7:45");
+  assert.equal(clockMask(""), "");
+  assert.equal(clockMask("a"), "");
+});

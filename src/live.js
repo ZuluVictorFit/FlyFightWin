@@ -69,6 +69,13 @@ export function parseClock(v) {
   const m = /^(\d{1,3}):([0-5]\d)(?:\.\d+)?$/.exec(String(v).trim());
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
+// Stopwatch-style entry for the numeric keypad (no colon key): 745 -> 7:45, 5 -> 0:05, 1230 -> 12:30.
+export function clockMask(v) {
+  const d = String(v).replace(/\D/g, "").slice(-5);
+  if (!d) return "";
+  const p = d.padStart(3, "0");
+  return `${Number(p.slice(0, -2))}:${p.slice(-2)}`;
+}
 export const toClock = (sec) =>
   sec == null ? "" : `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 function segmentAt(e, i) {

@@ -282,6 +282,7 @@ function wire() {
   app.addEventListener("input", (ev) => {
     const row = ev.target.closest("[data-set]");
     if (!row || !ev.target.dataset.f) return;
+    if (["time", "pace"].includes(ev.target.dataset.f)) ev.target.value = L.clockMask(ev.target.value);
     if (ev.target.dataset.f === "pace") applyPace(row);
     if (ev.target.dataset.f === "load") carryLoad(row, ev.target);
     refreshDerived();
