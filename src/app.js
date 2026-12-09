@@ -166,10 +166,29 @@ function renderSettings() {
   <details><summary>Choose individual exercises</summary>${per}</details>
   <h2 style="margin-top:20px">Pacing</h2><p class="muted">VDOT ${ref.value ? ref.value.toFixed(1) : "none"}</p><p class="hint">${esc(ref.source)}</p>${low}
   <h2 style="margin-top:20px">Blocks</h2>${blocks.map((b) => `<div class="row"><button class="go" data-block="${esc(b.id)}">${esc(b.title)}${b.id === block.id ? " (open)" : ""}<small>${esc(b.program.sessions.find((x) => x.athlete === a && x.week === 1)?.title ? "8 weeks" : "")} · starts ${esc(L.startDate(store, b))}</small></button><input type="date" data-start="${esc(b.id)}" value="${esc(L.startDate(store, b))}" style="width:auto" aria-label="${esc(b.title)} start date"></div>`).join("")}<p class="hint">Week 1 Monday of each block. Past blocks stay here with everything you logged.</p>
+  <h2 style="margin-top:20px">App</h2><p><button class="btn" data-act="update">Update app</button></p><p class="hint" id="appver"></p><p class="hint">Fetches the latest version. Your logs and settings are not touched.</p>
   <h2 style="margin-top:20px">Backup</h2><p class="hint">Your data lives on this phone. Export now and then.</p>
   <p><button class="btn solid" data-act="export">Export backup</button></p>
   <p><label class="btn" style="display:inline-block;border-radius:10px;padding:12px 16px">Restore from file<input id="restore2" type="file" accept="application/json,.json" hidden></label></p>
   <p style="margin-top:20px"><a href="legacy.html">Old version</a> · <a href="kitchen.html">Nutrition</a></p>`;
+}
+// Re-download every cached file past the browser cache, then drop the service worker and Cache Storage and reload.
+// Never touches localStorage (logs, settings, drafts).
+async function updateApp(btn) {
+  btn.disabled = true; btn.textContent = "Updating...";
+  try {
+    for (const k of await caches.keys()) {
+      const c = await caches.open(k);
+      await Promise.all((await c.keys()).map((r) => fetch(r.url, { cache: "reload" }).catch(() => {})));
+    }
+    await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
+    for (const k of await caches.keys()) await caches.delete(k);
+  } catch {}
+  location.reload();
+}
+async function showVersion() {
+  const el = document.getElementById("appver");
+  if (el) el.textContent = `Version ${(await caches.keys()).map((k) => k.replace("flyfightwin-", "")).join(", ") || "none"}`;
 }
 function render() {
   const v = { Today: renderToday, Progress: renderProgress, Settings: renderSettings }[st.tab]();
@@ -177,6 +196,7 @@ function render() {
   $("#tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" ${t === st.tab ? 'aria-current="true"' : ""}>${t}</button>`).join("");
   refreshDerived();
   remember();
+  if (st.tab === "Settings") showVersion();
 }
 function readRow(row) {
   const v = {};
@@ -314,6 +334,7 @@ function wire() {
     else if (b.dataset.block) { jumpToToday(blocks.find((x) => x.id === b.dataset.block)); st.tab = "Today"; render(); window.scrollTo(0, 0); }
     else if (b.dataset.wk) { st.week = Math.min(8, Math.max(1, st.week + Number(b.dataset.wk))); render(); window.scrollTo(0, 0); }
     else if (b.dataset.act === "export") download(store, `flyfightwin-${st.athlete}-${L.today()}.json`);
+    else if (b.dataset.act === "update") updateApp(b);
     else if (b.dataset.act === "who") { st.tab = "Settings"; render(); }
   });
   $("#tabs").addEventListener("click", (ev) => {

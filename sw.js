@@ -1,5 +1,5 @@
 // Network-first so program and app updates arrive when online; cache keeps it working offline.
-const CACHE = "flyfightwin-v8";
+const CACHE = "flyfightwin-v9";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest", "src/app.css", "src/app.js", "src/live.js", "src/targets.js",
   "src/model.js", "src/program.js", "src/calculations.js", "src/running.js", "src/rts.js",
@@ -17,7 +17,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" }) // revalidate past the 10-minute Pages HTTP cache
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
