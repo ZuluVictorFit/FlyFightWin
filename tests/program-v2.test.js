@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { validateProgram } from "../src/program.js";
 const load = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
-const v2 = load("../data/program.json");
+const v2 = load("../data/archive/athletic-strength-8-v2.json");
+const v3 = load("../data/program.json");
 const v1 = load("../data/archive/athletic-strength-8-v1.json");
 const s = (p, w, d, a) => p.sessions.find((x) => x.week === w && x.day === d && x.athlete === a);
 const e = (p, w, d, a, g) => s(p, w, d, a).exercises.find((x) => x.group === g);
@@ -39,4 +40,21 @@ test("approved week 4 prescriptions", () => {
   assert.equal(e(v2, 4, "Thursday", "z", "FIN").prescription, "20 sec");
   assert.equal(e(v2, 4, "Saturday", "z", "RUN").prescription, "5.5 miles");
   assert.equal(e(v2, 4, "Saturday", "h", "RUN").prescription, "50 min");
+});
+
+test("live master is v3: only Zack's Week 4 and Week 5 Wednesday main lifts swapped, nothing else differs from v2", () => {
+  validateProgram(v3);
+  assert.equal(v3.id, "athletic-strength-8-v3");
+  assert.equal(v3.version, 3);
+  const changed = v2.sessions.filter((x) => JSON.stringify(strip(v3.sessions.find((y) => y.id === x.id))) !== JSON.stringify(strip(x))).map((x) => x.id);
+  assert.deepEqual(changed.sort(), ["athletic-strength-8:w4-wednesday-z", "athletic-strength-8:w5-wednesday-z"]);
+  const lift = (p, w) => e(p, w, "Wednesday", "z", "C");
+  assert.deepEqual(lift(v3, 4), lift(v2, 5)); // today gets Week 5's deadlift exactly
+  assert.deepEqual(lift(v3, 5), lift(v2, 4)); // Week 5 gets Week 4's reverse SSB exactly
+  for (const w of [4, 5]) {
+    const a = v2.sessions.find((x) => x.week === w && x.day === "Wednesday" && x.athlete === "z"), b = v3.sessions.find((x) => x.week === w && x.day === "Wednesday" && x.athlete === "z");
+    assert.deepEqual(b.exercises.filter((x) => x.group !== "C"), a.exercises.filter((x) => x.group !== "C"));
+  }
+  assert.equal(lift(v3, 4).intensity, "Top RPE 7-8; back 88-90% top weight");
+  assert.equal(lift(v3, 5).intensity, "Top RPE 8; back 85-88% top weight");
 });

@@ -50,7 +50,7 @@ assert.equal(await page.locator("details[open] > summary").count(), 2, "warm-up 
 await page.click('[data-day="Wednesday"]');
 const wed = await page.locator("#app section h3").allTextContents();
 assert.ok(wed.some((x) => x.startsWith("Main lift ramp-up")), JSON.stringify(wed));
-assert.ok(wed.indexOf(wed.find((x) => x.startsWith("Main lift ramp-up"))) < wed.findIndex((x) => x.startsWith("Reverse SSB")));
+assert.ok(wed.indexOf(wed.find((x) => x.startsWith("Main lift ramp-up"))) < wed.findIndex((x) => x.startsWith("Conventional barbell deadlift")));
 await page.click('[data-day="Tuesday"]');
 console.log("tue:", await page.textContent("h1"));
 console.log(await page.locator(".pace").allTextContents());

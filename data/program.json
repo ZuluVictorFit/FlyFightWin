@@ -1,7 +1,7 @@
 {
-  "id": "athletic-strength-8-v2",
+  "id": "athletic-strength-8-v3",
   "blockId": "athletic-strength-8",
-  "version": 2,
+  "version": 3,
   "weeks": 8,
   "changeHistory": [
     {
@@ -22,6 +22,16 @@
         "athletic-strength-8:w4-tuesday-h",
         "athletic-strength-8:w4-thursday-z",
         "athletic-strength-8:w4-thursday-h"
+      ]
+    },
+    {
+      "id": "swap-w4-w5-ssb-deadlift-2026-12-09",
+      "approvalReference": "Coach (Zack) 2026-12-09: swap Zack Week 4 Wednesday Reverse SSB squat with Week 5 Wednesday deadlift (lifting with others today). Nothing else changed.",
+      "baseProgramId": "athletic-strength-8-v2",
+      "programId": "athletic-strength-8-v3",
+      "targets": [
+        "athletic-strength-8:w4-wednesday-z",
+        "athletic-strength-8:w5-wednesday-z"
       ]
     }
   ],
@@ -6486,15 +6496,15 @@
           "top": null
         },
         {
-          "id": "c-reverse-ssb-squat",
-          "exerciseId": "reverse-ssb-squat",
-          "name": "Reverse SSB squat",
+          "id": "c-conventional-barbell-deadlift",
+          "exerciseId": "conventional-barbell-deadlift",
+          "name": "Conventional barbell deadlift",
           "group": "C",
           "order": 4,
           "sets": 4,
           "setsText": "1 + 3",
-          "prescription": "Top 4 + 3x5",
-          "intensity": "Top RPE 8; back 85-88% top weight",
+          "prescription": "Top 3 + 3x3",
+          "intensity": "Top RPE 7-8; back 88-90% top weight",
           "rest": "3 min",
           "warmup": false,
           "optional": false,
@@ -6506,12 +6516,12 @@
           "rir": null,
           "rpeCap": 8,
           "top": {
-            "reps": 4,
+            "reps": 3,
             "backSets": 3,
-            "backReps": 5,
+            "backReps": 3,
             "backPercent": [
-              85,
-              88
+              88,
+              90
             ]
           }
         },
@@ -6616,7 +6626,7 @@
           "top": null
         }
       ],
-      "approvalSource": "w4-training-week-2026-12-07"
+      "approvalSource": "swap-w4-w5-ssb-deadlift-2026-12-09"
     },
     {
       "id": "athletic-strength-8:w4-wednesday-h",
@@ -8355,15 +8365,15 @@
           "top": null
         },
         {
-          "id": "c-conventional-barbell-deadlift",
-          "exerciseId": "conventional-barbell-deadlift",
-          "name": "Conventional barbell deadlift",
+          "id": "c-reverse-ssb-squat",
+          "exerciseId": "reverse-ssb-squat",
+          "name": "Reverse SSB squat",
           "group": "C",
           "order": 4,
           "sets": 4,
           "setsText": "1 + 3",
-          "prescription": "Top 3 + 3x3",
-          "intensity": "Top RPE 7-8; back 88-90% top weight",
+          "prescription": "Top 4 + 3x5",
+          "intensity": "Top RPE 8; back 85-88% top weight",
           "rest": "3 min",
           "warmup": false,
           "optional": false,
@@ -8375,12 +8385,12 @@
           "rir": null,
           "rpeCap": 8,
           "top": {
-            "reps": 3,
+            "reps": 4,
             "backSets": 3,
-            "backReps": 3,
+            "backReps": 5,
             "backPercent": [
-              88,
-              90
+              85,
+              88
             ]
           }
         },
@@ -8484,7 +8494,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "swap-w4-w5-ssb-deadlift-2026-12-09"
     },
     {
       "id": "athletic-strength-8:w5-wednesday-h",
