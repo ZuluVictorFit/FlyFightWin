@@ -119,7 +119,7 @@ function renderToday() {
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
     : "";
-  return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= program.weeks ? "disabled" : ""}>›</button></div><button class="who" data-act="who">${NAMES[st.athlete]}</button></div>
+  return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= program.weeks ? "disabled" : ""}>›</button></div><div class="right"><button class="icon" data-act="update" aria-label="Update app" title="Update app"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button class="who" data-act="who">${NAMES[st.athlete]}</button></div></div>
   <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${blocks.length > 1 ? ` · ${esc(block.title)}` : ""}</p><h1>${esc(s.title)}</h1>${empty}
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
   ${list("Warm-up", warm)}
@@ -175,7 +175,8 @@ function renderSettings() {
 // Re-download every cached file past the browser cache, then drop the service worker and Cache Storage and reload.
 // Never touches localStorage (logs, settings, drafts).
 async function updateApp(btn) {
-  btn.disabled = true; btn.textContent = "Updating...";
+  btn.disabled = true;
+  if (btn.classList.contains("icon")) btn.classList.add("spin"); else btn.textContent = "Updating...";
   try {
     for (const k of await caches.keys()) {
       const c = await caches.open(k);
