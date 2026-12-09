@@ -1,7 +1,7 @@
 {
-  "id": "athletic-strength-8-v3",
+  "id": "athletic-strength-8-v4",
   "blockId": "athletic-strength-8",
-  "version": 3,
+  "version": 4,
   "weeks": 8,
   "changeHistory": [
     {
@@ -32,6 +32,17 @@
       "targets": [
         "athletic-strength-8:w4-wednesday-z",
         "athletic-strength-8:w5-wednesday-z"
+      ]
+    },
+    {
+      "id": "swap-w6-w7-w8-ssb-deadlift-2026-12-09",
+      "approvalReference": "Coach (Zack) 2026-12-09: continue the swap: Zack Week 6 deadlift, Week 7 Reverse SSB squat, Week 8 deload becomes a deadlift (existing Week 8 deload dose kept). Nothing else changed.",
+      "baseProgramId": "athletic-strength-8-v3",
+      "programId": "athletic-strength-8-v4",
+      "targets": [
+        "athletic-strength-8:w6-wednesday-z",
+        "athletic-strength-8:w7-wednesday-z",
+        "athletic-strength-8:w8-wednesday-z"
       ]
     }
   ],
@@ -10227,15 +10238,15 @@
           "top": null
         },
         {
-          "id": "c-reverse-ssb-squat",
-          "exerciseId": "reverse-ssb-squat",
-          "name": "Reverse SSB squat",
+          "id": "c-conventional-barbell-deadlift",
+          "exerciseId": "conventional-barbell-deadlift",
+          "name": "Conventional barbell deadlift",
           "group": "C",
           "order": 4,
           "sets": 4,
           "setsText": "1 + 3",
-          "prescription": "Top 3 + 3x4",
-          "intensity": "Top RPE 8; back 88-90% top weight",
+          "prescription": "Top 2 + 3x3",
+          "intensity": "Top RPE 8; back 85-88% top weight",
           "rest": "3 min",
           "warmup": false,
           "optional": false,
@@ -10247,12 +10258,12 @@
           "rir": null,
           "rpeCap": 8,
           "top": {
-            "reps": 3,
+            "reps": 2,
             "backSets": 3,
-            "backReps": 4,
+            "backReps": 3,
             "backPercent": [
-              88,
-              90
+              85,
+              88
             ]
           }
         },
@@ -10356,7 +10367,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "swap-w6-w7-w8-ssb-deadlift-2026-12-09"
     },
     {
       "id": "athletic-strength-8:w6-wednesday-h",
@@ -12088,15 +12100,15 @@
           "top": null
         },
         {
-          "id": "c-conventional-barbell-deadlift",
-          "exerciseId": "conventional-barbell-deadlift",
-          "name": "Conventional barbell deadlift",
+          "id": "c-reverse-ssb-squat",
+          "exerciseId": "reverse-ssb-squat",
+          "name": "Reverse SSB squat",
           "group": "C",
           "order": 4,
           "sets": 4,
           "setsText": "1 + 3",
-          "prescription": "Top 2 + 3x3",
-          "intensity": "Top RPE 8; back 85-88% top weight",
+          "prescription": "Top 3 + 3x4",
+          "intensity": "Top RPE 8; back 88-90% top weight",
           "rest": "3 min",
           "warmup": false,
           "optional": false,
@@ -12108,12 +12120,12 @@
           "rir": null,
           "rpeCap": 8,
           "top": {
-            "reps": 2,
+            "reps": 3,
             "backSets": 3,
-            "backReps": 3,
+            "backReps": 4,
             "backPercent": [
-              85,
-              88
+              88,
+              90
             ]
           }
         },
@@ -12217,7 +12229,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "swap-w6-w7-w8-ssb-deadlift-2026-12-09"
     },
     {
       "id": "athletic-strength-8:w7-wednesday-h",
@@ -13949,9 +13962,9 @@
           "top": null
         },
         {
-          "id": "c-reverse-ssb-squat",
-          "exerciseId": "reverse-ssb-squat",
-          "name": "Reverse SSB squat",
+          "id": "c-conventional-barbell-deadlift",
+          "exerciseId": "conventional-barbell-deadlift",
+          "name": "Conventional barbell deadlift",
           "group": "C",
           "order": 4,
           "sets": 3,
@@ -14078,7 +14091,8 @@
           "rpeCap": null,
           "top": null
         }
-      ]
+      ],
+      "approvalSource": "swap-w6-w7-w8-ssb-deadlift-2026-12-09"
     },
     {
       "id": "athletic-strength-8:w8-wednesday-h",

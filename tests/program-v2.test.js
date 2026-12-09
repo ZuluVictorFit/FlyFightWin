@@ -4,7 +4,8 @@ import fs from "node:fs";
 import { validateProgram } from "../src/program.js";
 const load = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
 const v2 = load("../data/archive/athletic-strength-8-v2.json");
-const v3 = load("../data/program.json");
+const v3 = load("../data/archive/athletic-strength-8-v3.json");
+const v4 = load("../data/program.json");
 const v1 = load("../data/archive/athletic-strength-8-v1.json");
 const s = (p, w, d, a) => p.sessions.find((x) => x.week === w && x.day === d && x.athlete === a);
 const e = (p, w, d, a, g) => s(p, w, d, a).exercises.find((x) => x.group === g);
@@ -42,7 +43,7 @@ test("approved week 4 prescriptions", () => {
   assert.equal(e(v2, 4, "Saturday", "h", "RUN").prescription, "50 min");
 });
 
-test("live master is v3: only Zack's Week 4 and Week 5 Wednesday main lifts swapped, nothing else differs from v2", () => {
+test("v3 (archived): only Zack's Week 4 and Week 5 Wednesday main lifts swapped, nothing else differs from v2", () => {
   validateProgram(v3);
   assert.equal(v3.id, "athletic-strength-8-v3");
   assert.equal(v3.version, 3);
@@ -57,4 +58,20 @@ test("live master is v3: only Zack's Week 4 and Week 5 Wednesday main lifts swap
   }
   assert.equal(lift(v3, 4).intensity, "Top RPE 7-8; back 88-90% top weight");
   assert.equal(lift(v3, 5).intensity, "Top RPE 8; back 85-88% top weight");
+});
+
+test("live master is v4: Zack Wednesday main lifts alternate deadlift/SSB from Week 4; only those sessions differ from v3", () => {
+  validateProgram(v4);
+  assert.equal(v4.id, "athletic-strength-8-v4");
+  assert.equal(v4.version, 4);
+  const changed = v3.sessions.filter((x) => JSON.stringify(strip(v4.sessions.find((y) => y.id === x.id))) !== JSON.stringify(strip(x))).map((x) => x.id);
+  assert.deepEqual(changed.sort(), ["athletic-strength-8:w6-wednesday-z", "athletic-strength-8:w7-wednesday-z", "athletic-strength-8:w8-wednesday-z"]);
+  const lift = (p, w) => e(p, w, "Wednesday", "z", "C");
+  assert.deepEqual(lift(v4, 6), lift(v3, 7));
+  assert.deepEqual(lift(v4, 7), lift(v3, 6));
+  const w8 = lift(v4, 8), old8 = lift(v3, 8);
+  assert.deepEqual([w8.exerciseId, w8.name, w8.id], ["conventional-barbell-deadlift", "Conventional barbell deadlift", "c-conventional-barbell-deadlift"]);
+  for (const k of ["prescription", "intensity", "rpeCap", "sets", "setsText", "rest", "top"]) assert.deepEqual(w8[k], old8[k]); // deload dose unchanged
+  assert.deepEqual([4, 5, 6, 7, 8].map((w) => lift(v4, w).exerciseId), ["conventional-barbell-deadlift", "reverse-ssb-squat", "conventional-barbell-deadlift", "reverse-ssb-squat", "conventional-barbell-deadlift"]);
+  for (const x of v3.sessions.filter((s) => s.athlete === "h")) assert.deepEqual(strip(v4.sessions.find((y) => y.id === x.id)), strip(x));
 });
