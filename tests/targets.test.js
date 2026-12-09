@@ -52,3 +52,18 @@ test("rows with no percent prescription get no target", () => {
   const [s, e] = ex("z", 1, "Monday", "weighted-chin-up");
   assert.equal(targetLine({ records: [] }, blocks, block, s, e), "");
 });
+
+test("RPE-prescribed top sets get a range from the highest of the last 4 logged top sets", async () => {
+  const { readFileSync } = await import("node:fs");
+  const p1 = JSON.parse(readFileSync(new URL("../data/program.json", import.meta.url)));
+  const s = p1.sessions.find((x) => x.week === 4 && x.day === "Wednesday" && x.athlete === "z");
+  const e = s.exercises.find((x) => x.group === "C");
+  assert.equal(e.exerciseId, "conventional-barbell-deadlift");
+  assert.match(e.intensity, /RPE 7-8/);
+  const r = (sid, load, reps, rpe, slot = 0, date = "2026-11-18") => ({ ...rec("z", sid, "conventional-barbell-deadlift", load, reps, rpe), slot, date });
+  assert.match(targetLine({ records: [] }, blocks, block, s, e), /No top set logged yet/);
+  const store = { records: [r("athletic-strength-8:w1-wednesday-z", 400, 3, 8), r("athletic-strength-8:w1-wednesday-z", 360, 3, null, 1), r(s.id, 999, 1, 10)] };
+  const m = 400 / 0.863; // RPE 8 x 3
+  const [lo, hi] = [round5((m * 83.7) / 100), round5((m * 86.3) / 100)]; // RPE 7-8 x 3, today's own session ignored
+  assert.equal(targetLine(store, blocks, block, s, e), `Top set range (e1RM ${Math.round(m)}): ${lo}–${hi} lb`);
+});
