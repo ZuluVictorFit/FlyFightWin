@@ -42,11 +42,17 @@ export function isTracked(store, a, e) {
 export const today = () => new Date().toLocaleDateString("en-CA");
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 export const startDate = (store, block) =>
-  store.settings[`start:${block.id}`] || (block.legacyStartKey && store.settings.startDate) || block.start;
+  store.settings?.[`start:${block.id}`] || (block.legacyStartKey && store.settings?.startDate) || block.start;
 export function dateFor(store, block, s) {
   const d = new Date(`${startDate(store, block)}T12:00:00`);
   d.setDate(d.getDate() + (s.week - 1) * 7 + DAYS.indexOf(s.day));
   return d.toLocaleDateString("en-CA");
+}
+// The day a session belongs to comes from the program and block start, never from when it was typed in.
+export function plannedDates(store, blocks) {
+  const m = new Map();
+  for (const b of blocks) if (startDate(store, b)) for (const s of b.program?.sessions || []) m.set(s.id, dateFor(store, b, s));
+  return (sid, fallback = "") => m.get(sid) || fallback;
 }
 export function activeBlock(store, blocks, now = today()) {
   const started = blocks.filter((b) => startDate(store, b) <= now);

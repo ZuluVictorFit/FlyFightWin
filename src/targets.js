@@ -2,6 +2,7 @@
 // e1RM = logged load / RTS chart percent for the logged reps and RPE. Highest wins.
 // Nothing is invented: no logged set with an RPE means no target, and the lifter loads by RPE.
 import { rtsPercent } from "./rts.js";
+import * as L from "./live.js";
 
 export const round5 = (x) => Math.round(x / 5) * 5;
 export function e1rmOf(r) {
@@ -41,13 +42,14 @@ export function e1rmFor(store, blocks, block, s, e) {
 // e1RM = highest estimate among this lifter's last 4 logged top sets of the same lift (RTS chart; sets without RPE ignored).
 // Range = load for the prescribed reps at the low and high end of the prescribed RPE band, rounded to 5 lb.
 // No progression is assumed: as logged e1RM rises, so does the range, and the prescribed reps/RPE change it week to week.
-export function topRange(store, s, e) {
+export function topRange(store, s, e, blocks = []) {
+  const planned = L.plannedDates(store, blocks);
   const m = /RPE (\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?/.exec(e.intensity || "");
   if (!e.top || !m) return "";
   const [lo, hi] = [Number(m[1]), Number(m[2] ?? m[1])];
   const sets = store.records
     .filter((r) => r.athlete === s.athlete && r.exerciseId === e.exerciseId && r.sessionId !== s.id && r.slot === 0 && e1rmOf(r) != null)
-    .sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.updatedAt || "").localeCompare(b.updatedAt || ""))
+    .sort((a, b) => planned(a.sessionId, a.date || "").localeCompare(planned(b.sessionId, b.date || "")) || (a.updatedAt || "").localeCompare(b.updatedAt || ""))
     .slice(-4);
   if (!sets.length) return "No top set logged yet. Load by RPE.";
   const est = Math.max(...sets.map(e1rmOf));
@@ -59,7 +61,7 @@ export function topRange(store, s, e) {
 }
 // Returns a one-line target string, or "" when the row has no percent prescription.
 export function targetLine(store, blocks, block, s, e) {
-  if (e.top && e.top.loadBasis !== "e1rm-percent") return topRange(store, s, e);
+  if (e.top && e.top.loadBasis !== "e1rm-percent") return topRange(store, s, e, blocks);
   const t = e.top?.loadBasis === "e1rm-percent" ? e.top : null;
   const txt = e.intensity || "";
   const pairs = [...txt.matchAll(/(\d+)s @ (\d+(?:\.\d+)?)%/g)];

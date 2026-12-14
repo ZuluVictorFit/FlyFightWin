@@ -237,7 +237,7 @@ function saveRow(row) {
     else if (k === "run") v.unit = plan.unit;
   }
   try {
-    commit(L.saveSet(store, program, s, e, Number(row.dataset.set), v, vdot()));
+    commit(L.saveSet(store, program, s, e, Number(row.dataset.set), v, vdot(), L.dateFor(store, block, s)));
   } catch (err) {
     notify(`Not saved: ${err.message}`, 8000);
   }

@@ -66,8 +66,9 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
       sessions.set(s.id, s);
       for (const e of s.exercises) if (!seenEx.has(e.exerciseId) && L.groupOf(e)) { seenEx.add(e.exerciseId); order.push(e); }
     }
+  const planned = L.plannedDates(store, blocks);
   const keep = inRange(range, blockId, today);
-  const mine = store.records.filter((r) => r.type === "set" && r.athlete === athlete && r.status === "done" && keep(r));
+  const mine = store.records.filter((r) => r.type === "set" && r.athlete === athlete && r.status === "done").map((r) => ({ ...r, date: planned(r.sessionId, r.date) })).filter(keep);
   const cards = [];
   // Lifts
   for (const e of order.filter((x) => x.kind !== "run" && L.isTracked(store, athlete, x))) {

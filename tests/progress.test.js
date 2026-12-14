@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { buildCards, trend, chartSvg, readout, vdotFromPace } from "../src/progress.js";
 import * as C from "../src/calculations.js";
 const load = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
-const blocks = [{ id: "athletic-strength-8", title: "Block 1", program: load("../data/program.json") }, { id: "athletic-strength-8-block2", title: "Block 2", program: load("../data/block2.json") }];
+const blocks = [{ id: "athletic-strength-8", title: "Block 1", start: "2026-11-16", program: load("../data/program.json") }, { id: "athletic-strength-8-block2", title: "Block 2", start: "2027-01-11", program: load("../data/block2.json") }];
 const set = (sid, ex, slot, load, reps, rpe, date, extra = {}) => ({ type: "set", status: "done", athlete: "z", sessionId: `athletic-strength-8:${sid}`, exerciseId: ex, slot, load, reps, rpe, date, ...extra });
 const store = (records, settings = {}) => ({ records, settings });
 test("trend needs 3 points and uses the slope against the mean", () => {
@@ -36,10 +36,15 @@ test("no RPE on the top set means no e1RM point (hollow dot), never a guess", ()
   assert.equal(c.pts[0].e, null);
   assert.match(chartSvg(c, blocks), /fill="var\(--slate\)" stroke="var\(--gold\)"/);
 });
-test("range filter: last 8 weeks drops older sessions", () => {
-  const recs = [set("w1-monday-z", "barbell-z-press", 0, 125, 5, 7.5, "2026-09-01"), set("w2-monday-z", "barbell-z-press", 0, 135, 5, 7.5, "2026-11-23")];
-  assert.equal(buildCards(store(recs), blocks, "z", "8w", "x", "2026-12-14")[0].pts.length, 1);
-  assert.equal(buildCards(store(recs), blocks, "z", "all", "x", "2026-12-14")[0].pts.length, 2);
+test("range filter: last 8 weeks drops older sessions (by planned date)", () => {
+  const recs = [set("w1-monday-z", "barbell-z-press", 0, 125, 5, 7.5, "2026-12-14"), set("w2-monday-z", "barbell-z-press", 0, 135, 5, 7.5, "2026-12-14")];
+  assert.equal(buildCards(store(recs), blocks, "z", "8w", "x", "2027-01-15")[0].pts.length, 1);
+  assert.equal(buildCards(store(recs), blocks, "z", "all", "x", "2027-01-15")[0].pts.length, 2);
+});
+test("back-filled logs plot on the day the session was planned, not the day they were typed", () => {
+  const recs = ["w1", "w2", "w3"].map((w, i) => set(`${w}-monday-z`, "barbell-z-press", 0, 125 + i * 5, 5, 7.5, "2026-12-14"));
+  const c = buildCards(store(recs, { "start:athletic-strength-8": "2026-11-16" }), blocks, "z", "all", "x")[0];
+  assert.deepEqual(c.pts.map((p) => p.date), ["2026-11-16", "2026-11-23", "2026-11-30"]);
 });
 test("runs: quality sessions become one Running fitness card (VDOT), time-based reps use the prescribed duration", () => {
   const run = (sid, ex, slot, d, u, sec, date, hr = 160) => set(sid, ex, slot, null, null, null, date, { distance: d, distanceUnit: u, seconds: sec, averageHr: hr });
