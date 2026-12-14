@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildCards, trend, chartSvg, readout } from "../src/progress.js";
+import { buildCards, trend, chartSvg, readout, vdotFromPace } from "../src/progress.js";
+import * as C from "../src/calculations.js";
 const load = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const blocks = [{ id: "athletic-strength-8", title: "Block 1", program: load("../data/program.json") }, { id: "athletic-strength-8-block2", title: "Block 2", program: load("../data/block2.json") }];
 const set = (sid, ex, slot, load, reps, rpe, date, extra = {}) => ({ type: "set", status: "done", athlete: "z", sessionId: `athletic-strength-8:${sid}`, exerciseId: ex, slot, load, reps, rpe, date, ...extra });
@@ -40,12 +41,32 @@ test("range filter: last 8 weeks drops older sessions", () => {
   assert.equal(buildCards(store(recs), blocks, "z", "8w", "x", "2026-12-14")[0].pts.length, 1);
   assert.equal(buildCards(store(recs), blocks, "z", "all", "x", "2026-12-14")[0].pts.length, 2);
 });
-test("runs: one card per pace type, average pace from total time over distance", () => {
-  const run = (sid, ex, slot, d, u, sec, date) => set(sid, ex, slot, null, null, null, date, { distance: d, distanceUnit: u, seconds: sec, averageHr: 160 });
-  const s = blocks[0].program.sessions.find((x) => x.athlete === "z" && x.exercises.some((e) => e.exerciseId === "cruise-tempo-run"));
-  const recs = [run(s.id.split(":")[1], "cruise-tempo-run", 0, 1, "mi", 450, "2026-11-18"), run(s.id.split(":")[1], "cruise-tempo-run", 1, 1, "mi", 440, "2026-11-18")];
-  const c = buildCards(store(recs), blocks, "z", "all", "x").find((x) => x.run);
-  assert.equal(c.pts[0].w, 445);
-  assert.equal(c.stats[0][1], "7:25 /mi");
-  assert.match(chartSvg(c, blocks), /Faster ↓/);
+test("runs: quality sessions become one Running fitness card (VDOT), time-based reps use the prescribed duration", () => {
+  const run = (sid, ex, slot, d, u, sec, date, hr = 160) => set(sid, ex, slot, null, null, null, date, { distance: d, distanceUnit: u, seconds: sec, averageHr: hr });
+  const recs = [run("w1-tuesday-z", "cruise-tempo-run", 0, 0.66, "mi", null, "2026-11-17"), run("w1-tuesday-z", "cruise-tempo-run", 1, 0.67, "mi", null, "2026-11-17"),
+    ...[44, 48].map((x, i) => run("w4-tuesday-z", "interval-repetition-run", i, 200, "m", x, "2026-12-08", null))];
+  const cards = buildCards(store(recs), blocks, "z", "all", "x", "2026-12-14", { vdotRef: 44.79 });
+  assert.deepEqual(cards.map((c) => c.key), ["run:fitness"]);
+  const c = cards[0];
+  assert.equal(c.pts.length, 1); // R-pace 200s are not counted
+  // T pace run exactly at the engine's T pace for VDOT V returns V
+  assert.ok(Math.abs(vdotFromPace(C.pace(44.79, "T"), "T") - 44.79) < 0.01);
+  assert.ok(Math.abs(vdotFromPace(C.pace(44.79, "2M"), "2M") - 44.79) < 0.05);
+  const t1 = vdotFromPace(600 / (0.66 + 0.67), "T");
+  assert.equal(c.pts[0].w, Math.round(t1 * 10) / 10);
+  assert.match(c.pts[0].sets[0], /^T pace · 2 × 5 min · avg 7:31 \/mi · VDOT \d+\.\d · HR 160$/);
+  assert.match(chartSvg(c, blocks), /Pace VDOT 44\.8/);
+});
+test("easy runs get their own pace card and stay out of the fitness card", () => {
+  const s = blocks[0].program.sessions.find((x) => x.athlete === "z" && x.exercises.some((e) => e.exerciseId === "long-easy-run"));
+  const recs = [set(s.id.split(":")[1], "long-easy-run", 0, null, null, null, "2026-11-22", { distance: 5, distanceUnit: "mi", seconds: 2700 })];
+  const cards = buildCards(store(recs), blocks, "z", "all", "x");
+  assert.deepEqual(cards.map((c) => [c.key, c.stats[0][1]]), [["run:easy", "9:00 /mi"]]);
+});
+test("same weight, more reps: heaviest is the latest top-rep session, change and trend count reps", () => {
+  const recs = [["w1", "2026-11-17", 8], ["w2", "2026-11-23", 8], ["w3", "2026-11-30", 10], ["w4", "2026-12-07", 8], ["w5", "2026-12-14", 10]].flatMap(([w, d, r]) => [0, 1, 2].map((i) => set(`${w}-monday-z`, "incline-dumbbell-bench", i, 80, r, null, d)));
+  const c = buildCards(store(recs, { "trackx:z:incline-dumbbell-bench": "on" }), blocks, "z", "all", "x")[0];
+  assert.deepEqual(c.stats, [["Heaviest", "80 lb", true, "× 10"], ["Change", "+2 reps"]]);
+  assert.equal(c.trend, "up");
+  assert.match(chartSvg(c, blocks), />80×10</);
 });

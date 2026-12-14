@@ -25,3 +25,6 @@
 - Gold dot = heaviest set of the session. Grey line = e1RM from the top-set row (same basis as the target range), only for main barbell, SSB and trap bar lifts. Crimson (#B5303F, a lighter screen tint of brand crimson) dotted line joins the heaviest sets. Gold ring = best e1RM.
 - Trend: least-squares fit over the last 6 points; ±2% of the mean for lifts (e1RM when available, else weight), ±1% for runs (faster = progressing). Fewer than 3 points shows "–".
 - Range: Block, Last 8 weeks (default), All. Run charts use a normal axis, so a falling line means faster.
+- Running fitness: each T, I, M and 2-mile-pace session converts to the VDOT whose prescribed pace equals the average pace run (inverse of the app's pace engine); time trials use the race formula and get a gold ring. Distance-weighted per session. R sessions and easy runs are excluded. Time-based reps use the prescribed duration as the time. Dashed line = current pace VDOT.
+- Easy runs: separate pace card (E and long easy runs), falling line = faster.
+- Lifts without e1RM: dot labels show weight × reps; if the weight is unchanged the Change stat and trend count reps.

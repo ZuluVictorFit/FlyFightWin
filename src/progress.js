@@ -3,6 +3,7 @@
 // Crimson dotted line joins the heaviest sets. Nothing is smoothed, projected or invented.
 import * as L from "./live.js";
 import { e1rmOf } from "./targets.js";
+import * as C from "./calculations.js";
 
 const CRIMSON = "#B5303F", DECLINE = "#D35A69";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -11,6 +12,16 @@ const RUN_TITLES = { E: "Easy runs", M: "Marathon pace", T: "Threshold (T) pace"
 const MI = { mi: 1, m: 1 / 1609.34, km: 1 / 1.60934, yd: 1 / 1760 };
 const shortDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
+// Inverse of the app's own pace engine: the VDOT whose prescribed pace for this type equals the pace run.
+const FRACTION = { M: 0.82, T: 0.89, I: 0.98, R: 1.05 };
+export function vdotFromPace(secPerMile, type) {
+  if (type === "2M") { let lo = 10, hi = 90; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (C.pace(m, "2M") > secPerMile) lo = m; else hi = m; } return (lo + hi) / 2; }
+  const f = FRACTION[type];
+  if (!f) return null;
+  const v = 1609.34 / (secPerMile / 60);
+  return (-4.6 + 0.182258 * v + 0.000104 * v * v) / f;
+}
+const repDesc = (x) => (x.r.distanceUnit === "m" ? `${x.r.distance} m` : x.r.seconds > 0 ? `${Math.round(x.mi * 100) / 100} mi` : `${Math.round(x.sec / 60)} min`);
 // Least-squares trend over the last 6 values; tolerance is a fraction of the mean.
 export function trend(values, tol, lowerIsBetter = false) {
   const v = values.slice(-6);
@@ -47,7 +58,7 @@ function addDays(d, n) {
 const blockOf = (sid) => String(sid).split(":")[0];
 
 // Builds card data. blocks: [{id,title,program}], range: "block" | "8w" | "all".
-export function buildCards(store, blocks, athlete, range, blockId, today = L.today()) {
+export function buildCards(store, blocks, athlete, range, blockId, today = L.today(), opts = {}) {
   const sessions = new Map(), order = [], seenEx = new Set();
   for (const b of blocks)
     for (const s of b.program.sessions) {
@@ -76,60 +87,99 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
     }).sort((a, b) => a.date.localeCompare(b.date));
     const es = pts.filter((p) => p.e != null);
     if (es.length) { const best = Math.max(...es.map((p) => p.e)); es.filter((p) => p.e === best).slice(-1)[0].pr = true; }
-    const heavy = pts.reduce((a, b) => (b.w > a.w ? b : a));
-    const series = useE && es.length >= 3 ? es.map((p) => p.e) : pts.map((p) => p.w);
+    const better = (a, b) => b.w > a.w || (b.w === a.w && (b.h.reps ?? 0) >= (a.h.reps ?? 0));
+    const heavy = pts.reduce((a, b) => (better(a, b) ? b : a));
     const first = useE ? es[0]?.e : pts[0].w, last = useE ? es[es.length - 1]?.e : pts[pts.length - 1].w;
     const delta = (useE ? es.length : pts.length) > 1 ? last - first : null;
+    let tr, change = delta == null ? "–" : `${delta >= 0 ? "+" : ""}${delta} lb`;
+    if (useE && es.length >= 3) tr = trend(es.map((p) => p.e), 0.02);
+    else {
+      tr = trend(pts.map((p) => p.w), 0.02);
+      const win = pts.slice(-6);
+      // same weight across the window: more reps at that weight is the progress signal
+      if (win.length >= 3 && win.every((p) => p.w === win[0].w)) tr = trend(win.map((p) => p.h.reps ?? 0), 0.02);
+      const a = pts[0], b = pts[pts.length - 1];
+      if (!useE && pts.length > 1 && a.w === b.w && a.h.reps != null && b.h.reps != null) { const d = b.h.reps - a.h.reps; change = `${d >= 0 ? "+" : ""}${d} reps`; }
+    }
     const hx = heavy.h, sub = [hx.reps != null ? `× ${hx.reps}` : "", hx.distance ? `${hx.distance} yd` : "", hx.rpe != null ? `@ ${hx.rpe}` : ""].filter(Boolean).join(" ");
     const stats = useE
-      ? [["e1RM now", last != null ? `${last} lb` : "–", true], ["Change", delta == null ? "–" : `${delta >= 0 ? "+" : ""}${delta} lb`], ["Heaviest", `${heavy.w} lb`, false, sub]]
-      : [["Heaviest", `${heavy.w} lb`, true, sub], ["Change", delta == null ? "–" : `${delta >= 0 ? "+" : ""}${delta} lb`]];
-    cards.push({ key: e.exerciseId, title: e.name, useE, pts, stats, trend: trend(series, 0.02) });
+      ? [["e1RM now", last != null ? `${last} lb` : "–", true], ["Change", change], ["Heaviest", `${heavy.w} lb`, false, sub]]
+      : [["Heaviest", `${heavy.w} lb`, true, sub], ["Change", change]];
+    cards.push({ key: e.exerciseId, title: e.name, useE, pts, stats, trend: tr });
   }
-  // Runs, one card per pace type
-  const runEx = new Map();
-  for (const r of mine.filter((x) => x.seconds > 0 && x.distance > 0)) {
+  // Runs: one "Running fitness" card (VDOT equivalent of each quality session) and one "Easy runs" pace card.
+  const fit = new Map(), easy = new Map();
+  for (const r of mine.filter((x) => x.distance > 0)) {
     const s = sessions.get(r.sessionId), e = s?.exercises.find((x) => x.exerciseId === r.exerciseId && x.kind === "run");
     if (!e || !L.isTracked(store, athlete, e)) continue;
-    const idx = Number.isInteger(r.setIndex) ? r.setIndex : Number.isInteger(r.slot) ? r.slot : 0;
-    const type = L.runPlan(e, idx).trial ? "trial" : L.paceType(e, idx) || e.exerciseId;
-    if (!runEx.has(type)) runEx.set(type, new Map());
-    const m = runEx.get(type);
-    if (!m.has(r.sessionId)) m.set(r.sessionId, []);
-    m.get(r.sessionId).push(r);
+    const idx = Number.isInteger(r.slot) ? r.slot : 0, plan = L.runPlan(e, idx);
+    const sec = r.seconds > 0 ? r.seconds : plan.timed; // time-based reps: the prescribed duration is the time
+    if (!(sec > 0)) continue;
+    const mi = r.distance * (MI[r.distanceUnit] ?? 1), type = plan.trial ? "trial" : L.paceType(e, idx);
+    const rep = { r, sec, mi, type, pace: sec / mi, name: e.name };
+    // R reps (short, full recovery) run well faster than their mile-race basis and would overstate VDOT.
+    if (!type || type === "R") continue;
+    const target = type === "E" ? easy : fit;
+    if (!target.has(r.sessionId)) target.set(r.sessionId, []);
+    target.get(r.sessionId).push(rep);
   }
-  for (const [type, m] of runEx) {
-    const pts = [...m.entries()].map(([sid, rs]) => {
-      const sec = rs.reduce((a, r) => a + r.seconds, 0), mi = rs.reduce((a, r) => a + r.distance * (MI[r.distanceUnit] ?? 1), 0);
-      const hr = rs.filter((r) => r.averageHr > 0);
-      const date = rs.map((r) => r.date).filter(Boolean).sort()[0] || "";
-      const lines = rs.map((r) => `${r.distance} ${r.distanceUnit} · ${clock(r.seconds)}${r.averagePaceSecondsPerMile ? ` · ${clock(r.averagePaceSecondsPerMile)} /mi` : ""}${r.averageHr ? ` · HR ${r.averageHr}` : ""}`);
-      return { sid, date, w: Math.round(sec / mi), hr: hr.length ? Math.round(hr.reduce((a, r) => a + r.averageHr, 0) / hr.length) : null, sets: lines };
+  const dateOf = (reps) => reps.map((x) => x.r.date).filter(Boolean).sort()[0] || "";
+  const hrOf = (reps) => { const h = reps.filter((x) => x.r.averageHr > 0); return h.length ? Math.round(h.reduce((a, x) => a + x.r.averageHr, 0) / h.length) : null; };
+  if (fit.size) {
+    const pts = [...fit.entries()].map(([sid, reps]) => {
+      const byType = new Map();
+      for (const x of reps) { if (!byType.has(x.type)) byType.set(x.type, []); byType.get(x.type).push(x); }
+      let wsum = 0, msum = 0, trial = false;
+      const lines = [];
+      for (const [type, xs] of byType) {
+        const sec = xs.reduce((a, x) => a + x.sec, 0), mi = xs.reduce((a, x) => a + x.mi, 0), pace = sec / mi;
+        const v = type === "trial" ? C.vdot(mi * 1609.34, sec) : vdotFromPace(pace, type);
+        if (!(v > 0)) continue;
+        trial ||= type === "trial";
+        wsum += v * mi; msum += mi;
+        const hr = hrOf(xs);
+        lines.push(`${type === "trial" ? "Time trial" : `${type} pace`} · ${xs.length} × ${repDesc(xs[0])} · avg ${clock(pace)} /mi · VDOT ${v.toFixed(1)}${hr ? ` · HR ${hr}` : ""}`);
+      }
+      return msum ? { sid, date: dateOf(reps), w: Math.round((wsum / msum) * 10) / 10, pr: trial, sets: lines } : null;
+    }).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+    if (pts.length) {
+      const first = pts[0].w, last = pts[pts.length - 1].w, d = Math.round((last - first) * 10) / 10;
+      cards.push({ key: "run:fitness", title: "Running fitness", vdot: true, ref: opts.vdotRef || null, pts,
+        stats: [["VDOT now", last.toFixed(1), true], ["Change", pts.length > 1 ? `${d >= 0 ? "+" : ""}${d.toFixed(1)}` : "–"]],
+        trend: trend(pts.map((p) => p.w), 0.01) });
+    }
+  }
+  if (easy.size) {
+    const pts = [...easy.entries()].map(([sid, reps]) => {
+      const sec = reps.reduce((a, x) => a + x.sec, 0), mi = reps.reduce((a, x) => a + x.mi, 0), hr = hrOf(reps);
+      return { sid, date: dateOf(reps), w: Math.round(sec / mi), hr, sets: [`${reps[0].name} · ${Math.round(mi * 100) / 100} mi · ${clock(sec)}${hr ? ` · HR ${hr}` : ""}`] };
     }).sort((a, b) => a.date.localeCompare(b.date));
     const first = pts[0].w, last = pts[pts.length - 1].w, d = last - first;
-    const stats = [["Latest", `${clock(last)} /mi`, true], ["Change", pts.length > 1 ? `${d <= 0 ? "-" : "+"}${clock(Math.abs(d))} /mi` : "–"]];
-    const title = RUN_TITLES[type] || sessions.get(pts[0].sid)?.exercises.find((x) => x.kind === "run")?.name || "Runs";
-    cards.push({ key: `run:${type}`, title, run: true, pts, stats, trend: trend(pts.map((p) => p.w), 0.01, true) });
+    cards.push({ key: "run:easy", title: "Easy runs", run: true, pts,
+      stats: [["Latest", `${clock(last)} /mi`, true], ["Change", pts.length > 1 ? `${d <= 0 ? "-" : "+"}${clock(Math.abs(d))} /mi` : "–"]],
+      trend: trend(pts.map((p) => p.w), 0.01, true) });
   }
   return cards;
 }
 
 function niceStep(span, run) {
-  const steps = run ? [5, 10, 15, 30, 60, 120] : [5, 10, 20, 25, 50, 100];
+  const steps = run === "vdot" ? [0.5, 1, 2, 5] : run ? [5, 10, 15, 30, 60, 120] : [5, 10, 20, 25, 50, 100];
   return steps.find((s) => span / s <= 4) || steps[steps.length - 1];
 }
 export function chartSvg(c, blocks) {
   const W = 340, H = 180, ml = 40, mr = 16, mt = 28, mb = 26, pw = W - ml - mr, ph = H - mt - mb, n = c.pts.length;
-  const vals = c.pts.flatMap((p) => [p.w, p.e]).filter((v) => v != null);
+  const vals = c.pts.flatMap((p) => [p.w, p.e]).filter((v) => v != null).concat(c.ref ? [c.ref] : []);
   const span = Math.max(...vals) - Math.min(...vals);
-  const step = niceStep(Math.max(span, 1), c.run);
+  const step = niceStep(Math.max(span, c.vdot ? 0.5 : 1), c.vdot ? "vdot" : c.run);
   const lo = Math.floor((Math.min(...vals) - step * 0.6) / step) * step, hi = Math.ceil((Math.max(...vals) + step * 0.6) / step) * step;
   const X = (i) => ml + (n === 1 ? pw / 2 : pw * (0.08 + (0.84 * i) / (n - 1)));
   const Y = (v) => mt + ph * (1 - (v - lo) / (hi - lo));
-  const fmt = (v) => (c.run ? clock(v) : String(v));
+  const fmt = (v) => (c.run ? clock(v) : c.vdot ? (step < 1 ? v.toFixed(1) : String(Math.round(v))) : String(v));
+  const lab = (p) => (c.run ? clock(p.w) : c.vdot ? p.w.toFixed(1) : p.h?.reps != null ? `${p.w}×${p.h.reps}` : String(p.w));
   let s = `<svg class="pc" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.title)} progress chart">`;
   for (let v = lo; v <= hi; v += step) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-opacity=".5"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`;
   if (c.run) s += `<text x="${W - mr}" y="${mt - 14}" text-anchor="end" class="ax">Faster ↓</text>`;
+  if (c.ref) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(c.ref)}" y2="${Y(c.ref)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W - mr}" y="${Y(c.ref) - 5}" text-anchor="end" class="ax">Pace VDOT ${c.ref.toFixed(1)}</text>`;
   for (let i = 1; i < n; i++)
     if (blockOf(c.pts[i].sid) !== blockOf(c.pts[i - 1].sid)) {
       const x = (X(i - 1) + X(i)) / 2, t = blocks.find((b) => b.id === blockOf(c.pts[i].sid))?.title || "";
@@ -146,18 +196,19 @@ export function chartSvg(c, blocks) {
     });
   }
   const label = (i) => n <= 6 || i === 0 || i === n - 1 || c.pts[i].pr;
+  if (c.vdot) c.pts.forEach((p, i) => { if (p.pr) s += `<circle cx="${X(i)}" cy="${Y(p.w)}" r="9" fill="none" stroke="var(--gold)" stroke-width="1.5"/>`; });
   const every = Math.ceil(n / 6);
   c.pts.forEach((p, i) => {
     const x = X(i), y = Y(p.w), hollow = c.useE && p.e == null;
     s += `<g class="pt" data-card="${esc(c.key)}" data-i="${i}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle cx="${x}" cy="${y}" r="5.5" fill="${hollow ? "var(--slate)" : "var(--gold)"}" stroke="var(--gold)" stroke-width="2"/></g>`;
-    if (label(i)) s += `<text x="${x}" y="${y - 10}" text-anchor="middle" class="vl">${fmt(p.w)}</text>`;
+    if (label(i)) s += `<text x="${x}" y="${y - 10}" text-anchor="middle" class="vl">${lab(p)}</text>`;
     if (i % every === 0 || i === n - 1) s += `<text x="${x}" y="${H - 9}" text-anchor="middle" class="ax">${esc(shortDate(p.date))}</text>`;
   });
   return `${s}</svg>`;
 }
 export function readout(c, i) {
   const p = c.pts[i];
-  const head = `<p><b>${esc(shortDate(p.date))}</b>${p.e != null ? ` <span>· e1RM</span> ${p.e} lb` : ""}${c.run ? ` <span>· avg</span> ${clock(p.w)} /mi${p.hr ? ` <span>· HR</span> ${p.hr}` : ""}` : ""}</p>`;
+  const head = `<p><b>${esc(shortDate(p.date))}</b>${p.e != null ? ` <span>· e1RM</span> ${p.e} lb` : ""}${c.run ? ` <span>· avg</span> ${clock(p.w)} /mi${p.hr ? ` <span>· HR</span> ${p.hr}` : ""}` : ""}${c.vdot ? ` <span>· VDOT</span> ${p.w.toFixed(1)}` : ""}</p>`;
   return head + p.sets.map((x) => `<p><span>${esc(x)}</span></p>`).join("");
 }
 const dot = `<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--gold)"/></svg>`;
@@ -167,6 +218,7 @@ const ring = `<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="
 export function cardHtml(c, blocks) {
   const [tl, tc] = TREND[c.trend];
   const stats = c.stats.map(([k, v, gold, sub]) => `<div>${esc(k)}<b class="${gold ? "g" : ""}">${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ""}</b></div>`).join("");
-  const legend = `<span>${dot}${c.run ? "Avg pace" : "Heaviest set"}</span>${c.pts.length > 1 ? `<span>${dash}Trend</span>` : ""}${c.useE ? `<span>${solid}Estimated 1RM</span><span>${ring}Best e1RM</span>` : ""}`;
+  const ref = `<svg width="18" height="12" aria-hidden="true"><line x1="0" x2="18" y1="6" y2="6" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>`;
+  const legend = `<span>${dot}${c.vdot ? "Session VDOT" : c.run ? "Avg pace" : "Heaviest set"}</span>${c.pts.length > 1 ? `<span>${dash}Trend</span>` : ""}${c.useE ? `<span>${solid}Estimated 1RM</span><span>${ring}Best e1RM</span>` : ""}${c.vdot ? `${c.ref ? `<span>${ref}Pace VDOT</span>` : ""}<span>${ring}Time trial</span>` : ""}`;
   return `<div class="pcard" data-key="${esc(c.key)}"><h3>${esc(c.title)}</h3><div class="pst">${stats}<div>Trend<br><span class="ptr" style="color:${tc};border-color:${tc}">${tl}</span></div></div>${chartSvg(c, blocks)}<div class="plg">${legend}</div><div class="pro">${readout(c, c.pts.length - 1)}</div></div>`;
 }

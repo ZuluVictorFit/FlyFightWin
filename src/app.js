@@ -130,7 +130,7 @@ function renderToday() {
 let pcards = [];
 function renderProgress() {
   const range = st.prange || "8w";
-  pcards = P.buildCards(store, blocks, st.athlete, range, block.id);
+  pcards = P.buildCards(store, blocks, st.athlete, range, block.id, undefined, { vdotRef: C.activeReference(store, st.athlete, program.paceDefaults).value });
   const seg = [["block", "Block"], ["8w", "Last 8 weeks"], ["all", "All"]].map(([k, l]) => `<button data-prange="${k}" aria-pressed="${k === range}">${l}</button>`).join("");
   const body = pcards.length ? pcards.map((c) => P.cardHtml(c, blocks)).join("") : `<p class="muted">Nothing logged in this range. Tracked lifts and runs appear here.</p>`;
   return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${body}`;
