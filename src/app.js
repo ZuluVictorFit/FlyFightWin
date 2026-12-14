@@ -114,6 +114,18 @@ function exerciseHtml(s, e) {
     const back = e.top?.backPercent ? `<p class="derived" data-back="${esc(e.id)}"></p>` : "";
     body = `${back}${rows.join("")}<p class="last">${esc(lastTop(e, s))}</p>`;
   }
+  if (L.isOptional(e)) {
+    if (!tracked) {
+      const rows = [];
+      for (let i = 0; i < e.sets; i++) {
+        const v = L.valuesOf(store, s, e, i);
+        rows.push(`<div class="sets" style="grid-template-columns:2.2em 1fr 1fr 1fr" data-ex="${esc(e.id)}" data-set="${i}"><span class="n">${i + 1}</span><label class="f">Reps<input inputmode="numeric" data-f="reps" value="${esc(v.reps ?? "")}" placeholder="optional"></label><span></span><span></span></div>`);
+      }
+      body = rows.join("");
+    }
+    const nums = L.hasNumbers(store, s, e);
+    body = `<label class="did"><input type="checkbox" data-did="${esc(e.id)}" ${L.didIt(store, s, e) ? "checked" : ""} ${nums ? "disabled" : ""}> Did it${nums ? "" : ""}</label>${body}`;
+  }
   const label = e.group && !/^(A|B|C|D|E|F|RUN|WORK)$/.test(e.group) ? `<span class="tag">${esc(e.group)}</span>` : e.group ? `<span class="tag">${esc(e.group)}</span>` : "";
   if (e.custom) {
     const head = e.swappedFor
@@ -178,7 +190,9 @@ function renderProgress() {
   const seg = [["block", "Block"], ["8w", "Last 8 weeks"], ["all", "All"]].map(([k, l]) => `<button data-prange="${k}" aria-pressed="${k === range}">${l}</button>`).join("");
   const fa = pcards.findIndex((c) => c.added);
   const body = pcards.length ? pcards.map((c, i) => (i === fa ? `<h2 style="margin:20px 0 10px">Your added exercises</h2>` : "") + P.cardHtml(c, blocks)).join("") : `<p class="muted">Nothing logged in this range. Tracked lifts and runs appear here.</p>`;
-  return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${body}`;
+  const opt = P.optionalSummary(store, blocks, st.athlete, range, block.id);
+  const optHtml = opt.length ? `<div class="pcard"><h3>Optional work</h3>${opt.map((o) => `<div class="row"><span>${esc(o.name)}</span><span class="muted">${o.done} of ${o.planned} sessions</span></div>`).join("")}</div>` : "";
+  return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${body}${optHtml}`;
 }
 function sw(attrs, on) {
   return `<input class="sw" type="checkbox" role="switch" ${attrs} ${on ? "checked" : ""}>`;
@@ -286,6 +300,8 @@ function saveRow(row) {
   }
   try {
     commit(L.saveSet(store, program, s, e, Number(row.dataset.set), v, vdot(), L.dateFor(store, block, s), baseSession()));
+    const did = row.closest("section")?.querySelector("[data-did]");
+    if (did) { const nums = L.hasNumbers(store, s, e); did.checked = L.didIt(store, s, e); did.disabled = nums; }
   } catch (err) {
     notify(`Not saved: ${err.message}`, 8000);
   }
@@ -299,7 +315,8 @@ function carryLoad(row, input) {
   const old = input.dataset.prev ?? input.defaultValue;
   input.dataset.prev = input.value;
   const e = session().exercises.find((x) => x.id === row.dataset.ex);
-  if (!e || e.top || e.kind === "run") return;
+  if (!e || e.kind === "run") return;
+  if (e.top && Number(row.dataset.set) === 0) return; // top set is its own weight; back-offs carry among themselves
   const sec = row.closest("section");
   for (const r of sec.querySelectorAll("[data-set]")) {
     if (Number(r.dataset.set) <= Number(row.dataset.set)) continue;
@@ -376,6 +393,11 @@ function wire() {
     const t = ev.target;
     if (t.id === "restore1" || t.id === "restore2") return restore(t.files[0]);
     if (t.id === "who") { flush(); st.athlete = t.value; render(); return; }
+    if (t.dataset.did) {
+      const s = session(), e = s.exercises.find((x) => x.id === t.dataset.did);
+      try { commit(L.markDone(store, program, s, e, t.checked, L.dateFor(store, block, s), baseSession())); } catch (err) { notify(err.message); }
+      return;
+    }
     if (t.dataset.include) {
       const id = t.dataset.include, on = t.checked, sid = baseSession().id;
       st.plannedOpen = sid; // keep the list open while picking

@@ -55,3 +55,22 @@ test("different workout flag, distance logging, and names for autocomplete", () 
   assert.ok(L.exerciseNames(st, blocks).includes("Farmer carry"));
   assert.ok(L.exerciseNames(st, blocks).includes("Hang power clean"));
 });
+test("optional work: Did it saves a no-number completion; numbers tick it; summary counts it", async () => {
+  const { optionalSummary } = await import("../src/progress.js");
+  const wed = prog.sessions.find((s) => s.athlete === "z" && s.week === 1 && s.day === "Wednesday");
+  const roller = wed.exercises.find((e) => L.isOptional(e) && /roller/i.test(e.name)), press = wed.exercises.find((e) => e.exerciseId === "leg-press-optional");
+  assert.ok(roller && press && !wed.exercises.filter((e) => !L.isOptional(e)).some((e) => /optional/i.test(e.name)));
+  let st = L.markDone(empty(), prog, wed, roller, true, "2026-11-18");
+  M.validateStore(st);
+  const rec = st.records.find((r) => r.type === "set");
+  assert.deepEqual([rec.completed, rec.load, rec.reps, rec.status], [true, null, null, "done"]);
+  assert.equal(L.didIt(st, wed, roller), true);
+  assert.equal(L.hasNumbers(st, wed, roller), false);
+  st = L.saveSet(st, prog, wed, press, 0, { load: "315", reps: "10" }, null, "2026-11-18");
+  assert.equal(L.didIt(st, wed, press), true);
+  assert.equal(L.hasNumbers(st, wed, press), true);
+  const sum = optionalSummary(st, blocks, "z", "all", "x", "2026-11-25");
+  assert.deepEqual(sum.find((o) => /roller/i.test(o.name)), { name: roller.name.replace(/\s*\(optional\)/i, ""), done: 1, planned: 2 });
+  st = L.markDone(st, prog, wed, roller, false);
+  assert.equal(L.didIt(st, wed, roller), false);
+});

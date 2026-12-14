@@ -249,6 +249,7 @@ export function validateSet(r) {
   assert(r.rir == null || r.rir <= 10, "RIR must be 0–10");
   assert(
     r.status === "skipped" ||
+      (r.completed === true && ["load", "reps", "seconds", "distance", "rpe"].every((k) => r[k] == null)) || // optional work "Did it", no numbers
       r.reps > 0 ||
       r.seconds > 0 ||
       r.distance > 0 ||

@@ -143,6 +143,18 @@ export function pacePerMile(seconds, distance, unit) {
   const miles = unit === "m" ? distance / 1609.34 : distance;
   return seconds > 0 && miles > 0 ? Math.round(seconds / miles) : null;
 }
+export const isOptional = (e) => !e.warmup && /\(optional\)/i.test(e.name || "");
+// "Did it" for optional work: a completion record with no numbers, so nothing is invented.
+export function markDone(store, program, s, e, on, date = today(), recordSession = s) {
+  const id = `set:${s.id}:${e.id}:done`, old = store.records.find((r) => r.id === id);
+  if (on) {
+    const rec = { ...base(store, program, s, e, { key: "done", index: null, side: "" }, date, null), completed: true };
+    return ensureSession(put(store, rec), program, recordSession, date);
+  }
+  return old ? put(store, { ...old, status: "skipped", updatedAt: new Date().toISOString() }) : store;
+}
+export const didIt = (store, s, e) => store.records.some((r) => r.type === "set" && r.status === "done" && r.id.startsWith(`set:${s.id}:${e.id}:`));
+export const hasNumbers = (store, s, e) => store.records.some((r) => r.type === "set" && r.status === "done" && !r.completed && r.id.startsWith(`set:${s.id}:${e.id}:`));
 function base(store, program, s, e, slot, date, vdot) {
   const old = store.records.find((r) => r.id === `set:${s.id}:${e.id}:${slot.key}`);
   return {

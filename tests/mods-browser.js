@@ -64,6 +64,33 @@ await p.click('section:has(h3:text-matches("Tricep rope")) [data-act="add-remove
 assert.equal(await p.locator('section:has(h3:text-matches("Tricep rope"))').count(), 0);
 await p.click('section:has(h3:text-matches("Sandbag squat")) [data-act="swap-undo"]');
 assert.equal(await p.locator('section:has(h3:text-matches("^Hang power clean"))').count(), 1);
+// back-offs on a main lift carry among themselves; the top set does not carry
+await p.click('[data-day="Monday"]');
+const zp = p.locator('section:has(h3:text-matches("^Barbell Z press"))');
+const zn = await zp.locator("[data-set]").count();
+for (let i = 0; i < zn; i++) await zp.locator(`[data-set="${i}"] [data-f=load]`).fill("");
+await zp.locator('[data-set="0"] [data-f=load]').pressSequentially("155");
+assert.equal(await zp.locator('[data-set="1"] [data-f=load]').inputValue(), "");
+await zp.locator('[data-set="1"] [data-f=load]').pressSequentially("135");
+for (let i = 2; i < zn; i++) assert.equal(await zp.locator(`[data-set="${i}"] [data-f=load]`).inputValue(), "135");
+await p.waitForTimeout(600);
+for (let i = 0; i < zn; i++) await zp.locator(`[data-set="${i}"] [data-f=load]`).fill("");
+await p.waitForTimeout(600);
+// optional work: roller has Did it + reps box; reps tick Did it
+await p.click('[data-day="Wednesday"]');
+const ro = p.locator('section:has(h3:text-matches("roller", "i"))');
+assert.equal(await ro.locator("[data-did]").count(), 1);
+await ro.locator("[data-did]").check();
+await p.reload(); await p.waitForSelector("h1");
+assert.equal(await p.locator('section:has(h3:text-matches("roller", "i")) [data-did]').isChecked(), true);
+await p.locator('section:has(h3:text-matches("roller", "i")) [data-did]').uncheck();
+await p.locator('section:has(h3:text-matches("roller", "i")) [data-set="0"] [data-f=reps]').fill("8");
+await p.waitForTimeout(700);
+assert.equal(await p.locator('section:has(h3:text-matches("roller", "i")) [data-did]').isChecked(), true);
+assert.equal(await p.locator('section:has(h3:text-matches("roller", "i")) [data-did]').isDisabled(), true);
+await p.locator('section:has(h3:text-matches("roller", "i")) [data-set="0"] [data-f=reps]').fill("");
+await p.waitForTimeout(700);
+assert.equal(await p.locator('section:has(h3:text-matches("roller", "i")) [data-did]').isChecked(), false);
 // every log that existed before is untouched
 const logAfter = await p.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.status === "done").map((r) => r.id + JSON.stringify([r.load, r.reps, r.rpe, r.distance, r.seconds])).sort());
 const lost = logBefore.filter((x) => !logAfter.includes(x));

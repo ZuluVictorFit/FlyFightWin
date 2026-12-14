@@ -276,3 +276,20 @@ export function cardHtml(c, blocks) {
   const legend = `<span>${dot}${c.vdot ? "Session VDOT" : c.run ? "Avg pace" : "Heaviest set"}</span>${c.pts.length > 1 ? `<span>${dash}Trend</span>` : ""}${c.useE ? `<span>${solid}Estimated 1RM</span><span>${ring}Best e1RM</span>` : ""}${c.vdot ? `${c.ref ? `<span>${ref}Pace VDOT</span>` : ""}<span>${ring}Time trial</span>` : ""}`;
   return `<div class="pcard" data-key="${esc(c.key)}"><h3>${esc(c.title)}</h3><div class="pst">${stats}<div>Trend<br><span class="ptr" style="color:${tc};border-color:${tc}">${tl}</span></div></div>${c.ready ? `<p class="pready">Ready to add weight</p>` : ""}${chartSvg(c, blocks)}<div class="plg">${legend}</div><div class="pro">${readout(c, c.pts.length - 1)}</div>${c.swapped?.length ? `<p class="hint">Swapped out: ${c.swapped.map((d) => esc(shortDate(d))).join(", ")}</p>` : ""}</div>`;
 }
+
+// Optional work done vs. planned so far (sessions whose planned day has passed or that have any log).
+export function optionalSummary(store, blocks, athlete, range, blockId, today = L.today()) {
+  const planned = L.plannedDates(store, blocks), keep = inRange(range, blockId, today), out = new Map();
+  for (const b of blocks) for (const s of b.program?.sessions || []) {
+    if (s.athlete !== athlete) continue;
+    const d = planned(s.id, "");
+    for (const e of s.exercises.filter(L.isOptional)) {
+      const done = L.didIt(store, s, e);
+      if (!keep({ sessionId: s.id, date: d }) || (d > today && !done)) continue;
+      const o = out.get(e.exerciseId) || { name: e.name.replace(/\s*\(optional\)/i, ""), done: 0, planned: 0 };
+      o.planned++; if (done) o.done++;
+      out.set(e.exerciseId, o);
+    }
+  }
+  return [...out.values()];
+}

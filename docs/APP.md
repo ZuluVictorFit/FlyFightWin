@@ -38,3 +38,5 @@
 - Did a different workout: the planned work folds into a "Planned workout · keep N of M" list with a switch per exercise. Kept items become normal cards (loggable, swappable); items with logged sets always stay kept.
 - Custom lifts are tracked by default (Settings > Your added exercises to turn off), never get stand-in reps, and chart under "Your added exercises". Program lift cards list the dates they were swapped out.
 - Browser check: `node tests/mods-browser.js <backup.json>` (asserts no existing log changes).
+- Optional work (name contains "(optional)"): a "Did it" check saves a completion record with no numbers (`completed: true`, the one allowed exception to "a done set needs reps, time or distance"). Entering numbers ticks and locks it. Untracked optional work (bodyweight) gets an optional Reps box. Progress shows an "Optional work" card: done of planned sessions so far. Prescribed work keeps "programmed means done".
+- Weight carry-over on main lifts: the top set never carries; a back-off weight carries into later back-offs.
