@@ -95,8 +95,23 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
   const keep = inRange(range, blockId, today);
   const mine = store.records.filter((r) => r.type === "set" && r.athlete === athlete && r.status === "done").map((r) => ({ ...r, date: planned(r.sessionId, r.date) })).filter(keep);
   const cards = [];
+  // Swapped-in and added lifts have no program entry: build them from their own records.
+  const progIds = new Set(order.map((e) => e.exerciseId)), customs = new Map();
+  for (const r of mine) if (r.custom && !progIds.has(r.exerciseId) && !customs.has(r.exerciseId)) customs.set(r.exerciseId, { exerciseId: r.exerciseId, name: r.prescriptionSnapshot?.name || r.exerciseId, kind: "strength", custom: true });
+  // Sessions where a program lift was swapped out, so its gaps are explained.
+  const swappedOut = new Map();
+  for (const [k, m] of Object.entries(store.settings || {})) {
+    if (!k.startsWith("mods:")) continue;
+    const sid = k.slice(5), s = sessions.get(sid);
+    if (!s) continue;
+    for (const exId of Object.keys(m.swaps || {})) {
+      const e = s.exercises.find((x) => x.id === exId), d = planned(sid, "");
+      if (e && keep({ sessionId: sid, date: d })) { if (!swappedOut.has(e.exerciseId)) swappedOut.set(e.exerciseId, []); swappedOut.get(e.exerciseId).push(d); }
+    }
+  }
   // Lifts
-  for (const e of order.filter((x) => x.kind !== "run" && L.isTracked(store, athlete, x))) {
+  const lifts = [...order.filter((x) => x.kind !== "run" && L.isTracked(store, athlete, x)), ...[...customs.values()].filter((x) => L.isTracked(store, athlete, x))];
+  for (const e of lifts) {
     const bySession = new Map();
     for (const r of mine.filter((x) => x.exerciseId === e.exerciseId && x.load > 0)) {
       if (!bySession.has(r.sessionId)) bySession.set(r.sessionId, []);
@@ -144,7 +159,7 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
     const stats = useE
       ? [["e1RM now", last != null ? `${last} lb` : "–", true], ["Change", change], ["Heaviest", `${heavy.w} lb`, false, sub]]
       : [["Heaviest", `${heavy.w} lb`, true, sub], ["Change", change]];
-    cards.push({ key: e.exerciseId, title: e.name, useE, pts, stats, trend: tr, ready });
+    cards.push({ key: e.exerciseId, title: e.name, useE, pts, stats, trend: tr, ready, added: Boolean(e.custom), swapped: (swappedOut.get(e.exerciseId) || []).sort() });
   }
   // Runs: one "Running fitness" card (VDOT equivalent of each quality session) and one "Easy runs" pace card.
   const fit = new Map(), easy = new Map();
@@ -198,7 +213,7 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
       stats: [["Latest", `${clock(last)} /mi`, true], ["Change", pts.length > 1 ? `${d <= 0 ? "-" : "+"}${clock(Math.abs(d))} /mi` : "–"]],
       trend: judge(pts.map((p) => p.w), ...byValue(0.01, 0.03, true), trend(pts.map((p) => p.w), 0.01, true) === "up" ? "up" : trend(pts.map((p) => p.w), 0.01, true) === "down" ? "down" : "flat") });
   }
-  return cards;
+  return [...cards.filter((c) => !c.added), ...cards.filter((c) => c.added)];
 }
 
 function niceStep(span, run) {
@@ -259,5 +274,5 @@ export function cardHtml(c, blocks) {
   const stats = c.stats.map(([k, v, gold, sub]) => `<div>${esc(k)}<b class="${gold ? "g" : ""}">${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ""}</b></div>`).join("");
   const ref = `<svg width="18" height="12" aria-hidden="true"><line x1="0" x2="18" y1="6" y2="6" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>`;
   const legend = `<span>${dot}${c.vdot ? "Session VDOT" : c.run ? "Avg pace" : "Heaviest set"}</span>${c.pts.length > 1 ? `<span>${dash}Trend</span>` : ""}${c.useE ? `<span>${solid}Estimated 1RM</span><span>${ring}Best e1RM</span>` : ""}${c.vdot ? `${c.ref ? `<span>${ref}Pace VDOT</span>` : ""}<span>${ring}Time trial</span>` : ""}`;
-  return `<div class="pcard" data-key="${esc(c.key)}"><h3>${esc(c.title)}</h3><div class="pst">${stats}<div>Trend<br><span class="ptr" style="color:${tc};border-color:${tc}">${tl}</span></div></div>${c.ready ? `<p class="pready">Ready to add weight</p>` : ""}${chartSvg(c, blocks)}<div class="plg">${legend}</div><div class="pro">${readout(c, c.pts.length - 1)}</div></div>`;
+  return `<div class="pcard" data-key="${esc(c.key)}"><h3>${esc(c.title)}</h3><div class="pst">${stats}<div>Trend<br><span class="ptr" style="color:${tc};border-color:${tc}">${tl}</span></div></div>${c.ready ? `<p class="pready">Ready to add weight</p>` : ""}${chartSvg(c, blocks)}<div class="plg">${legend}</div><div class="pro">${readout(c, c.pts.length - 1)}</div>${c.swapped?.length ? `<p class="hint">Swapped out: ${c.swapped.map((d) => esc(shortDate(d))).join(", ")}</p>` : ""}</div>`;
 }

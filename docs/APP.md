@@ -30,3 +30,11 @@
 - Lifts without e1RM: dot labels show weight × reps; if the weight is unchanged the Change stat and trend count reps.
 - Trend (replaces the slope-only rule): Progressing = one of the last 2 sessions beat every earlier session (e1RM by more than 1%; otherwise more weight, or more reps at the same weight; VDOT by 1%; easy pace 1% faster). Declining = the last 2 are both clearly below the best (3%, or 2+ reps fewer at the same weight) and the slope is down. Otherwise Maintaining. Under 3 sessions: "–".
 - "Ready to add weight" (non-barbell, non-power lifts): at the current weight, every set hit the top of a prescribed rep range, or beat a fixed rep target, in 2 of the last 3 sessions.
+
+## Swap, add, different workout
+- Log-side only: stored per session in `settings["mods:<sessionId>"]` (swaps, added, extra sets, different flag). The program files are never changed, and the session record keeps the planned snapshot.
+- Swap: replaces one exercise for that session with a named lift (`sw-<id>`); Undo restores the planned lift and keeps any logged swap sets in history.
+- + Add exercise: appended after the workout (`add-<id>`), weight × reps or weight × distance; Remove marks its sets skipped.
+- Did a different workout: the planned work folds into a collapsed "Planned workout" section that can still be logged.
+- Custom lifts are tracked by default (Settings > Your added exercises to turn off), never get stand-in reps, and chart under "Your added exercises". Program lift cards list the dates they were swapped out.
+- Browser check: `node tests/mods-browser.js <backup.json>` (asserts no existing log changes).

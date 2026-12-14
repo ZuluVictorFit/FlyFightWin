@@ -31,6 +31,7 @@ export function groupOf(e) {
   return null; // bodyweight work, Pallof press, strides, curls: never tracked
 }
 export function isTracked(store, a, e) {
+  if (e.custom) return store.settings?.[`trackx:${a}:${e.exerciseId}`] !== "off"; // you chose to log it
   const g = groupOf(e);
   if (!g) return false;
   const own = store.settings[`trackx:${a}:${e.exerciseId}`];
@@ -65,6 +66,7 @@ export function todaySlot(store, block, weeks, now = today()) {
 }
 export const num = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 export function prescribedReps(e, i = 0) {
+  if (e.custom) return null; // swapped or added work: no prescription, never a stand-in rep count
   if (e.top) return i === 0 ? e.top.reps : e.top.backReps;
   if (Array.isArray(e.setReps) && e.setReps[i] > 0) return e.setReps[i];
   if (Array.isArray(e.repRange) && e.repRange[0] > 0) return e.repRange[0];
@@ -182,6 +184,7 @@ export function setRecord(store, program, s, e, slot, v, date, vdot) {
     if (plan.trial ? !(r.seconds > 0 || r.averageHr > 0) : !(r.seconds > 0 || r.distance > 0 || r.averageHr > 0)) return null;
     return r;
   }
+  if (e.custom) r.custom = e.swappedFor ? "swap" : "added";
   r.load = num(v.load);
   r.reps = num(v.reps) ?? (r.load != null || num(v.rpe) != null ? prescribedReps(e, slot.index) : null);
   r.rpe = num(v.rpe);
@@ -205,7 +208,7 @@ export function ensureSession(store, program, s, date) {
   return put(store, sessionRecord(store, program, s, "completed", date));
 }
 // Save one logical set (all sides) or clear it (cleared values mean "no result").
-export function saveSet(store, program, s, e, index, v, vdot, date = today()) {
+export function saveSet(store, program, s, e, index, v, vdot, date = today(), recordSession = s) {
   let next = store;
   for (const slot of M.setSlots(e).filter((x) => x.index === index)) {
     const rec = setRecord(next, program, s, e, slot, v, date, vdot);
@@ -214,7 +217,7 @@ export function saveSet(store, program, s, e, index, v, vdot, date = today()) {
     else if (old) next = put(next, { ...old, status: "skipped", load: null, reps: null, seconds: null, distance: null, rpe: null, averagePaceSecondsPerMile: null, averageHr: null, updatedAt: new Date().toISOString() });
   }
   return next.records.some((r) => r.type === "set" && r.sessionId === s.id && r.status === "done")
-    ? ensureSession(next, program, s, date)
+    ? ensureSession(next, program, recordSession, date)
     : next;
 }
 export function valuesOf(store, s, e, index) {
@@ -248,4 +251,49 @@ export function promoteDrafts(store, program) {
   }
   delete next.drafts;
   return M.validateStore(next);
+}
+
+// ---- Swapped and added work (log-side only; the program file is never changed) ----
+// Stored per session in settings["mods:<sessionId>"] = { swaps: {exInstanceId: spec}, added: [spec], extra: {id: n}, different: bool }.
+// spec = { id, name, exerciseId, logAs: "reps" | "dist", sets }
+export const slug = (name) => String(name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom";
+export const modsOf = (store, sid) => store.settings?.[`mods:${sid}`] || { swaps: {}, added: [], extra: {}, different: false };
+export function customExercise(spec, sets, from = null) {
+  return {
+    id: spec.id, exerciseId: spec.exerciseId, name: spec.name, kind: "strength", custom: true, logAs: spec.logAs || "reps",
+    sets, prescription: "", intensity: "", rest: "", loadUnit: "lb", unilateral: false, group: "",
+    ...(from ? { swappedFor: from.name, swappedForId: from.exerciseId, swapRx: [from.prescription, from.intensity].filter(Boolean).join(" · ") } : { added: true }),
+  };
+}
+export function applyMods(store, s) {
+  const m = modsOf(store, s.id);
+  if (!Object.keys(m.swaps || {}).length && !(m.added || []).length && !m.different) return s;
+  const out = { ...s, different: Boolean(m.different) };
+  out.exercises = s.exercises.map((e) => {
+    const sw = m.swaps?.[e.id];
+    return sw ? customExercise(sw, (sw.sets || e.sets) + (m.extra?.[sw.id] || 0), e) : e;
+  });
+  for (const a of m.added || []) if (!out.exercises.some((x) => x.id === a.id)) out.exercises.push(customExercise(a, a.sets + (m.extra?.[a.id] || 0)));
+  return out;
+}
+export function setMods(store, sid, fn) {
+  const next = M.clone(store);
+  const m = M.clone(modsOf(store, sid));
+  m.swaps ||= {}; m.added ||= []; m.extra ||= {};
+  fn(m);
+  next.settings[`mods:${sid}`] = m;
+  return next;
+}
+// Mark a custom exercise's logged sets as not done (used when an added exercise is removed).
+export function dropSets(store, sid, exId) {
+  const next = M.clone(store);
+  for (const r of next.records) if (r.type === "set" && r.id.startsWith(`set:${sid}:${exId}:`) && r.status === "done") Object.assign(r, { status: "skipped", load: null, reps: null, rpe: null, distance: null, updatedAt: new Date().toISOString() });
+  return next;
+}
+// Names for autocomplete: everything already in the programs plus anything swapped or added before.
+export function exerciseNames(store, blocks) {
+  const names = new Map();
+  for (const r of store.records) if (r.custom && r.prescriptionSnapshot?.name) names.set(r.prescriptionSnapshot.name.toLowerCase(), r.prescriptionSnapshot.name);
+  for (const b of blocks) for (const s of b.program?.sessions || []) for (const e of s.exercises) if (!e.warmup && e.kind !== "run") names.set(e.name.toLowerCase(), e.name);
+  return [...names.values()].sort();
 }

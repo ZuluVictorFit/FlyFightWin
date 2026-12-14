@@ -42,7 +42,8 @@ function commit(next) {
 function plannedSession() {
   return program.sessions.find((s) => s.week === st.week && s.day === st.day && s.athlete === st.athlete);
 }
-const session = () => effectiveSession(store, plannedSession());
+const baseSession = () => effectiveSession(store, plannedSession());
+const session = () => L.applyMods(store, baseSession());
 const vdot = () => C.activeReference(store, st.athlete, program.paceDefaults).value;
 const step = (e) => (e.loadUnit === "lb per hand" ? 2.5 : 5);
 
@@ -93,6 +94,14 @@ function exerciseHtml(s, e) {
       rows.push(`<div class="sets ${k === "trial" ? "" : "run4"}" style="${k === "trial" ? "grid-template-columns:1fr 1fr 1fr" : ""}" data-ex="${esc(e.id)}" data-set="0" data-kind="${k}">${cells.join("")}</div>`);
     }
     body = rows.join("");
+  } else if (tracked && e.custom) {
+    const rows = [];
+    for (let i = 0; i < e.sets; i++) {
+      const v = L.valuesOf(store, s, e, i);
+      const mid = e.logAs === "dist" ? `<label class="f">yd<input inputmode="decimal" data-f="distance" value="${esc(v.distance ?? "")}"></label>` : `<label class="f">Reps<input inputmode="numeric" data-f="reps" value="${esc(v.reps ?? "")}"></label>`;
+      rows.push(`<div class="sets" style="grid-template-columns:2.2em 1fr 1fr 1fr" data-ex="${esc(e.id)}" data-set="${i}"><span class="n">${i + 1}</span><label class="f">lb<input inputmode="decimal" data-f="load" value="${esc(v.load ?? "")}"></label>${mid}<label class="f">RPE<input inputmode="decimal" data-f="rpe" value="${esc(v.rpe ?? "")}"></label></div>`);
+    }
+    body = `${rows.join("")}<button class="linkbtn" data-act="add-set" data-id="${esc(e.id)}">+ Add set</button>`;
   } else if (tracked) {
     const unit = e.loadUnit === "lb per hand" ? "lb/hand" : e.loadUnit === "lb added / assistance" ? "lb +/−" : "lb";
     const rows = [];
@@ -106,16 +115,39 @@ function exerciseHtml(s, e) {
     body = `${back}${rows.join("")}<p class="last">${esc(lastTop(e, s))}</p>`;
   }
   const label = e.group && !/^(A|B|C|D|E|F|RUN|WORK)$/.test(e.group) ? `<span class="tag">${esc(e.group)}</span>` : e.group ? `<span class="tag">${esc(e.group)}</span>` : "";
-  return `<section class="ex" data-section="${esc(e.id)}"><h3>${esc(e.name)}${label}</h3><p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p>${paces.map((x) => `<p class="pace">${esc(x)}</p>`).join("")}${(() => { const tl = targetLine(store, blocks, { ...block, weeks: program.weeks }, s, e); return tl ? `<p class="derived">${esc(tl)}</p>` : ""; })()}${e.rest && e.rest !== "-" ? `<p class="hint">Rest ${esc(e.rest)}</p>` : ""}${body}</section>`;
+  if (e.custom) {
+    const head = e.swappedFor
+      ? `<h3>${esc(e.name)}<button class="linkbtn r" data-act="swap-undo" data-id="${esc(e.id.slice(3))}">Undo</button></h3><p class="hint">Swapped for ${esc(e.swappedFor)}${e.swapRx ? ` · ${esc(e.swapRx)}` : ""}</p>`
+      : `<h3>${esc(e.name)}<span class="tag">Added</span><button class="linkbtn r" data-act="add-remove" data-id="${esc(e.id)}">Remove</button></h3>`;
+    return `<section class="ex" data-section="${esc(e.id)}">${head}${body}</section>`;
+  }
+  const swapLink = `<button class="linkbtn r" data-act="swap-open" data-id="${esc(e.id)}">Swap</button>`;
+  const form = st.form?.type === "swap" && st.form.id === e.id ? formHtml("swap", e) : "";
+  return `<section class="ex" data-section="${esc(e.id)}"><h3>${esc(e.name)}${label}${swapLink}</h3>${form}<p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p>${paces.map((x) => `<p class="pace">${esc(x)}</p>`).join("")}${(() => { const tl = targetLine(store, blocks, { ...block, weeks: program.weeks }, s, e); return tl ? `<p class="derived">${esc(tl)}</p>` : ""; })()}${e.rest && e.rest !== "-" ? `<p class="hint">Rest ${esc(e.rest)}</p>` : ""}${body}</section>`;
+}
+function formHtml(type, e) {
+  const names = L.exerciseNames(store, blocks).map((n) => `<option value="${esc(n)}">`).join("");
+  const sets = type === "add" ? `<label class="f">Sets<input id="fsets" inputmode="numeric" value="3"></label>` : "";
+  return `<div class="sheet"><h4>${type === "swap" ? `Swap ${esc(e.name.toLowerCase())} for` : "Add exercise"}</h4>
+  <label class="f">Exercise<input id="fname" list="exnames" autocomplete="off" placeholder="Exercise name"></label><datalist id="exnames">${names}</datalist>
+  <div class="frow">${sets}<label class="f">Log as<select id="flog"><option value="reps">Weight × reps</option><option value="dist">Weight × distance</option></select></label></div>
+  <p class="err" id="ferr"></p>
+  <div class="frow"><button class="btn" data-act="form-cancel">Cancel</button><button class="btn solid" data-act="${type}-save" data-id="${esc(e?.id || "")}">${type === "swap" ? "Swap for today" : "Add to today"}</button></div>
+  ${type === "swap" ? `<p class="hint">Only this session changes. The program stays the same.</p>` : ""}</div>`;
 }
 function renderToday() {
   const s = session();
   const date = L.dateFor(store, block, s);
   const dayBtns = L.DAYS.map((d) => `<button data-day="${d}" ${d === st.day ? 'aria-current="true"' : ""}>${d.slice(0, 3)}</button>`).join("");
-  const firstWork = s.exercises.findIndex((e) => !e.warmup), lastWork = s.exercises.findLastIndex((e) => !e.warmup);
-  const warm = s.exercises.filter((e, i) => e.warmup && (firstWork < 0 || i < firstWork));
-  const cool = s.exercises.filter((e, i) => e.warmup && firstWork >= 0 && i > lastWork);
-  const work = firstWork < 0 ? [] : s.exercises.slice(firstWork, lastWork + 1); // keeps in-session ramp-ups in their programmed spot
+  const plan = s.exercises.filter((e) => !e.added), added = s.exercises.filter((e) => e.added);
+  const firstWork = plan.findIndex((e) => !e.warmup), lastWork = plan.findLastIndex((e) => !e.warmup);
+  const warm = plan.filter((e, i) => e.warmup && (firstWork < 0 || i < firstWork));
+  const cool = plan.filter((e, i) => e.warmup && firstWork >= 0 && i > lastWork);
+  const work = firstWork < 0 ? [] : plan.slice(firstWork, lastWork + 1); // keeps in-session ramp-ups in their programmed spot
+  const workHtml = work.map((e) => (e.warmup ? rampHtml(e) : exerciseHtml(s, e))).join("");
+  const n = work.filter((e) => !e.warmup).length;
+  const toggle = `<div class="row tog"><span>Did a different workout</span>${sw('id="different"', s.different)}</div>`;
+  const addBlock = `${added.map((e) => exerciseHtml(s, e)).join("")}${st.form?.type === "add" ? formHtml("add") : `<p><button class="btn" style="width:100%" data-act="add-open">+ Add exercise</button></p>`}`;
   const list = (title, xs) => xs.length ? `<details open><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
@@ -123,8 +155,10 @@ function renderToday() {
   return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= program.weeks ? "disabled" : ""}>›</button></div><div class="right"><button class="icon" data-act="update" aria-label="Update app" title="Update app"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button class="who" data-act="who">${NAMES[st.athlete]}</button></div></div>
   <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${blocks.length > 1 ? ` · ${esc(block.title)}` : ""}</p><h1>${esc(s.title)}</h1>${empty}
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
+  ${toggle}
   ${list("Warm-up", warm)}
-  ${work.map((e) => (e.warmup ? rampHtml(e) : exerciseHtml(s, e))).join("")}
+  ${s.different ? `<details class="planned"><summary>Planned workout · ${n} exercise${n === 1 ? "" : "s"}</summary>${workHtml}</details>` : workHtml}
+  ${addBlock}
   ${list("Cool-down", cool)}`;
 }
 let pcards = [];
@@ -132,7 +166,8 @@ function renderProgress() {
   const range = st.prange || "8w";
   pcards = P.buildCards(store, blocks, st.athlete, range, block.id, undefined, { vdotRef: C.activeReference(store, st.athlete, program.paceDefaults).value });
   const seg = [["block", "Block"], ["8w", "Last 8 weeks"], ["all", "All"]].map(([k, l]) => `<button data-prange="${k}" aria-pressed="${k === range}">${l}</button>`).join("");
-  const body = pcards.length ? pcards.map((c) => P.cardHtml(c, blocks)).join("") : `<p class="muted">Nothing logged in this range. Tracked lifts and runs appear here.</p>`;
+  const fa = pcards.findIndex((c) => c.added);
+  const body = pcards.length ? pcards.map((c, i) => (i === fa ? `<h2 style="margin:20px 0 10px">Your added exercises</h2>` : "") + P.cardHtml(c, blocks)).join("") : `<p class="muted">Nothing logged in this range. Tracked lifts and runs appear here.</p>`;
   return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${body}`;
 }
 function sw(attrs, on) {
@@ -147,11 +182,14 @@ function renderSettings() {
   const seen = new Map();
   for (const s of program.sessions) for (const e of s.exercises) if (!seen.has(e.exerciseId) && L.groupOf(e)) seen.set(e.exerciseId, e);
   const per = [...seen.values()].map((e) => `<div class="row"><span>${esc(e.name)}</span>${sw(`data-ex="${esc(e.exerciseId)}"`, L.isTracked(store, a, e))}</div>`).join("");
+  const mine = new Map();
+  for (const r of store.records) if (r.custom && r.athlete === a && r.status === "done" && !seen.has(r.exerciseId)) mine.set(r.exerciseId, { exerciseId: r.exerciseId, name: r.prescriptionSnapshot?.name || r.exerciseId, custom: true });
+  const yours = [...mine.values()].map((e) => `<div class="row"><span>${esc(e.name)}</span>${sw(`data-ex="${esc(e.exerciseId)}"`, L.isTracked(store, a, e))}</div>`).join("");
   const low = ref.value && ref.value < 30 ? `<p class="hint">Below the published table range, so paces are extrapolated.</p>` : "";
   return `<p class="eyebrow">Settings</p><h1>${NAMES[a]}</h1>
   <div class="card"><label class="f">This phone is for<select id="who"><option value="z" ${a === "z" ? "selected" : ""}>Zack</option><option value="h" ${a === "h" ? "selected" : ""}>Hannah</option></select></label></div>
   <h2 style="margin-top:20px">Tracking</h2><p class="hint">Programmed means done. Turn on only what you want to log.</p>${groups}
-  <details><summary>Choose individual exercises</summary>${per}</details>
+  <details><summary>Choose individual exercises</summary>${per}</details>${yours ? `<details><summary>Your added exercises</summary>${yours}</details>` : ""}
   <h2 style="margin-top:20px">Pacing</h2><p class="muted">VDOT ${ref.value ? ref.value.toFixed(1) : "none"}</p><p class="hint">${esc(ref.source)}</p>${low}
   <h2 style="margin-top:20px">Blocks</h2>${blocks.map((b) => `<div class="row"><button class="go" data-block="${esc(b.id)}">${esc(b.title)}${b.id === block.id ? " (open)" : ""}<small>${esc(b.program.sessions.find((x) => x.athlete === a && x.week === 1)?.title ? "8 weeks" : "")} · starts ${esc(L.startDate(store, b))}</small></button><input type="date" data-start="${esc(b.id)}" value="${esc(L.startDate(store, b))}" style="width:auto" aria-label="${esc(b.title)} start date"></div>`).join("")}<p class="hint">Week 1 Monday of each block. Past blocks stay here with everything you logged.</p>
   <h2 style="margin-top:20px">App</h2><p><button class="btn" data-act="update">Update app</button></p><p class="hint" id="appver"></p><p class="hint">Fetches the latest version. Your logs and settings are not touched.</p>
@@ -237,7 +275,7 @@ function saveRow(row) {
     else if (k === "run") v.unit = plan.unit;
   }
   try {
-    commit(L.saveSet(store, program, s, e, Number(row.dataset.set), v, vdot(), L.dateFor(store, block, s)));
+    commit(L.saveSet(store, program, s, e, Number(row.dataset.set), v, vdot(), L.dateFor(store, block, s), baseSession()));
   } catch (err) {
     notify(`Not saved: ${err.message}`, 8000);
   }
@@ -266,6 +304,33 @@ function carryLoad(row, input) {
 function flush() {
   for (const [row, t] of timers) { clearTimeout(t); saveRow(row); }
   timers.clear();
+}
+// Swap, add, undo, remove, add set. Returns true when handled.
+function modAction(b) {
+  const a = b.dataset.act, id = b.dataset.id, sid = plannedSession()?.id;
+  if (!sid || !["swap-open", "add-open", "form-cancel", "swap-save", "add-save", "swap-undo", "add-remove", "add-set"].includes(a)) return false;
+  flush();
+  const upd = (fn) => { try { commit(L.setMods(store, sid, fn)); } catch (err) { notify(err.message); } };
+  if (a === "swap-open") st.form = { type: "swap", id };
+  else if (a === "add-open") st.form = { type: "add" };
+  else if (a === "form-cancel") st.form = null;
+  else if (a === "swap-save" || a === "add-save") {
+    const name = $("#fname").value.trim().replace(/\s+/g, " "), logAs = $("#flog").value, sets = Math.round(Number($("#fsets")?.value || 0));
+    if (!name) { $("#ferr").textContent = "Enter an exercise name"; return true; }
+    if (a === "add-save" && !(sets >= 1 && sets <= 12)) { $("#ferr").textContent = "Sets must be 1 to 12"; return true; }
+    const spec = { name, exerciseId: L.slug(name), logAs };
+    if (a === "swap-save") upd((m) => { m.swaps[id] = { ...spec, id: `sw-${id}` }; });
+    else upd((m) => { m.added.push({ ...spec, id: `add-${Date.now().toString(36)}`, sets }); });
+    st.form = null;
+  } else if (a === "swap-undo") upd((m) => { delete m.swaps[id]; });
+  else if (a === "add-remove") {
+    const logged = store.records.some((r) => r.type === "set" && r.status === "done" && r.id.startsWith(`set:${sid}:${id}:`));
+    if (logged && !confirm("Remove this exercise and its logged sets from today?")) return true;
+    try { commit(L.setMods(L.dropSets(store, sid, id), sid, (m) => { m.added = m.added.filter((x) => x.id !== id); delete m.extra[id]; })); } catch (err) { notify(err.message); }
+  } else if (a === "add-set") upd((m) => { m.extra[id] = (m.extra[id] || 0) + 1; });
+  render();
+  if (a.endsWith("-open")) $("#fname")?.focus();
+  return true;
 }
 function download(data, name) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
@@ -301,6 +366,11 @@ function wire() {
     const t = ev.target;
     if (t.id === "restore1" || t.id === "restore2") return restore(t.files[0]);
     if (t.id === "who") { flush(); st.athlete = t.value; render(); return; }
+    if (t.id === "different") {
+      const sid = baseSession().id;
+      try { commit(L.setMods(store, sid, (m) => { m.different = t.checked; })); render(); } catch (err) { notify(err.message); }
+      return;
+    }
     if (t.dataset.start) {
       if (!t.value) return;
       const next = M.clone(store);
@@ -326,6 +396,7 @@ function wire() {
     const b = ev.target.closest("button");
     if (!b) return;
     if (b.dataset.prange) { st.prange = b.dataset.prange; render(); return; }
+    if (b.dataset.act && modAction(b)) return;
     flush();
     if (b.dataset.day) { st.day = b.dataset.day; render(); window.scrollTo(0, 0); }
     else if (b.dataset.block) { jumpToToday(blocks.find((x) => x.id === b.dataset.block)); st.tab = "Today"; render(); window.scrollTo(0, 0); }
