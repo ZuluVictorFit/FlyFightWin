@@ -82,6 +82,38 @@ function addDays(d, n) {
 }
 const blockOf = (sid) => String(sid).split(":")[0];
 
+// Double-progression cue: at the current weight, every set hit the top of the rep range (or beat a fixed
+// target) in 2 of the last 3 sessions. pts: [{sid, w}] in date order; bySession: sid -> set records.
+function readyFromPoints(pts, bySession, sessions, e) {
+  if (["powerlift", "power"].includes(L.groupOf(e)) || L.e1rmIds.has(e.exerciseId) || !pts.length) return false;
+  const cur = pts[pts.length - 1].w, recent = pts.slice(-3);
+  const tops = recent.filter((p) => {
+    if (p.w !== cur) return false;
+    const ex = sessions.get(p.sid)?.exercises.find((x) => x.exerciseId === e.exerciseId), tg = repTarget(ex?.prescription);
+    const rs = bySession.get(p.sid).filter((r) => r.load === cur);
+    return tg && rs.length && rs.every((r) => r.reps != null && (tg.range ? r.reps >= tg.top : r.reps > tg.top));
+  });
+  return recent.length >= 2 && tops.length >= 2;
+}
+// For the workout card: the most recent earlier session's heaviest set, and whether the lift is ready to add weight.
+// Uses program days (not entry dates) and ignores the session being viewed.
+export function liftCue(store, blocks, athlete, e, currentSid) {
+  const planned = L.plannedDates(store, blocks), sessions = new Map(), here = planned(currentSid, "");
+  for (const b of blocks) for (const s of b.program?.sessions || []) if (s.athlete === athlete) sessions.set(s.id, s);
+  const bySession = new Map();
+  for (const r of store.records) {
+    if (r.type !== "set" || r.athlete !== athlete || r.status !== "done" || r.exerciseId !== e.exerciseId || !(r.load > 0) || r.sessionId === currentSid) continue;
+    if (here && planned(r.sessionId, r.date || "") > here) continue;
+    if (!bySession.has(r.sessionId)) bySession.set(r.sessionId, []);
+    bySession.get(r.sessionId).push(r);
+  }
+  const pts = [...bySession.entries()].map(([sid, rs]) => {
+    const h = [...rs].sort((a, b) => b.load - a.load || (b.reps ?? 0) - (a.reps ?? 0))[0];
+    return { sid, date: planned(sid, h.date || ""), w: h.load, h };
+  }).sort((a, b) => a.date.localeCompare(b.date));
+  if (!pts.length) return null;
+  return { last: pts[pts.length - 1].h, ready: readyFromPoints(pts, bySession, sessions, e) };
+}
 // Builds card data. blocks: [{id,title,program}], range: "block" | "8w" | "all".
 export function buildCards(store, blocks, athlete, range, blockId, today = L.today(), opts = {}) {
   const sessions = new Map(), order = [], seenEx = new Set();
@@ -144,17 +176,7 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
     }
     // Double-progression cue: at the current weight, all sets hit the top of the rep range (or beat a fixed target)
     // in 2 of the last 3 sessions.
-    let ready = false;
-    if (!useE && L.groupOf(e) !== "powerlift" && L.groupOf(e) !== "power") {
-      const cur = pts[pts.length - 1].w, recent = pts.slice(-3);
-      const tops = recent.filter((p) => {
-        if (p.w !== cur) return false;
-        const ex = sessions.get(p.sid)?.exercises.find((x) => x.exerciseId === e.exerciseId), tg = repTarget(ex?.prescription);
-        const rs = bySession.get(p.sid).filter((r) => r.load === cur);
-        return tg && rs.length && rs.every((r) => r.reps != null && (tg.range ? r.reps >= tg.top : r.reps > tg.top));
-      });
-      ready = recent.length >= 2 && tops.length >= 2;
-    }
+    const ready = !useE && readyFromPoints(pts, bySession, sessions, e);
     const hx = heavy.h, sub = [hx.reps != null ? `× ${hx.reps}` : "", hx.distance ? `${hx.distance} yd` : "", hx.rpe != null ? `@ ${hx.rpe}` : ""].filter(Boolean).join(" ");
     const stats = useE
       ? [["e1RM now", last != null ? `${last} lb` : "–", true], ["Change", change], ["Heaviest", `${heavy.w} lb`, false, sub]]

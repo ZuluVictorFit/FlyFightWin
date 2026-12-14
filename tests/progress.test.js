@@ -97,3 +97,14 @@ test("ready to add weight only for rep ranges topped or fixed targets beaten", (
   const c = buildCards(store(recs, { "trackx:z:barbell-bent-over-row": "on" }), blocks, "z", "all", "x")[0];
   assert.equal(c.ready, false); // 8 reps prescribed, 8 done: compliance, not a cue
 });
+test("workout card cue: last heaviest set by program day, ready to add weight, ignores the viewed and later sessions", async () => {
+  const { liftCue } = await import("../src/progress.js");
+  const recs = [["w1", 8], ["w2", 8], ["w3", 10], ["w4", 8], ["w5", 10]].flatMap(([w, r]) => [0, 1, 2].map((i) => set(`${w}-monday-z`, "incline-dumbbell-bench", i, 80, r, null, "2026-12-14")));
+  const inc = blocks[0].program.sessions.find((s) => s.id.endsWith("w6-monday-z")).exercises.find((e) => e.exerciseId === "incline-dumbbell-bench");
+  const s6 = liftCue(store(recs), blocks, "z", inc, "athletic-strength-8:w6-monday-z");
+  assert.deepEqual([s6.last.sessionId.split(":")[1], s6.last.reps, s6.ready], ["w5-monday-z", 10, true]);
+  const s4 = liftCue(store(recs), blocks, "z", inc, "athletic-strength-8:w4-monday-z");
+  assert.deepEqual([s4.last.sessionId.split(":")[1], s4.ready], ["w3-monday-z", false]);
+  const zp = blocks[0].program.sessions.find((s) => s.id.endsWith("w6-monday-z")).exercises.find((e) => e.exerciseId === "barbell-z-press");
+  assert.equal(liftCue(store([set("w1-monday-z", "barbell-z-press", 0, 125, 5, 7.5, "x")]), blocks, "z", zp, "athletic-strength-8:w6-monday-z").ready, false);
+});

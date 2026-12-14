@@ -48,11 +48,10 @@ const vdot = () => C.activeReference(store, st.athlete, program.paceDefaults).va
 const step = (e) => (e.loadUnit === "lb per hand" ? 2.5 : 5);
 
 function lastTop(e, s) {
-  const rows = store.records
-    .filter((r) => r.type === "set" && r.athlete === st.athlete && r.exerciseId === e.exerciseId && r.status === "done" && r.load != null && r.sessionId !== s.id)
-    .sort((a, b) => (a.date || "").localeCompare(b.date || "") || a.updatedAt?.localeCompare(b.updatedAt || ""));
-  const r = rows.at(-1);
-  return r ? `Last: ${r.load} × ${r.reps ?? ""}${r.rpe ? ` @ ${r.rpe}` : ""}` : "";
+  const c = P.liftCue(store, blocks, st.athlete, e, s.id);
+  if (!c) return "";
+  const r = c.last;
+  return `Last: ${r.load} × ${r.reps ?? ""}${r.rpe ? ` @ ${r.rpe}` : ""}${c.ready ? ' · <b class="cue">Ready to add weight</b>' : ""}`;
 }
 function runKind(e, i = 0) {
   const plan = L.runPlan(e, i);
@@ -112,7 +111,7 @@ function exerciseHtml(s, e) {
       rows.push(`<div class="sets" style="grid-template-columns:2.2em 1fr 1fr 1fr" data-ex="${esc(e.id)}" data-set="${i}"><span class="n">${e.unilateral ? "" : ""}${i + 1}</span><label class="f">${unit}<input inputmode="decimal" data-f="load" value="${esc(v.load ?? "")}"></label><label class="f">Reps<input inputmode="numeric" data-f="reps" value="${esc(v.reps ?? "")}" placeholder="${reps}"></label>${rpe}</div>`);
     }
     const back = e.top?.backPercent ? `<p class="derived" data-back="${esc(e.id)}"></p>` : "";
-    body = `${back}${rows.join("")}<p class="last">${esc(lastTop(e, s))}</p>`;
+    body = `${back}${rows.join("")}<p class="last">${lastTop(e, s)}</p>`;
   }
   if (L.isOptional(e)) {
     if (!tracked) {
