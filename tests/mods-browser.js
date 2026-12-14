@@ -40,7 +40,16 @@ assert.equal(await p.locator('section:has(h3:text-matches("Tricep rope")) [data-
 // different workout toggle collapses the plan, keeps it loggable
 await p.check("#different");
 assert.equal(await p.locator("details.planned").count(), 1);
-assert.match(await p.textContent("details.planned summary"), /Planned workout · \d+ exercise/);
+assert.match(await p.textContent("details.planned summary"), /Planned workout · keep 1 of \d+/); // the swap already has a logged set
+// keep a planned item: it becomes a normal loggable card outside the folded list
+const firstPlanned = p.locator("details.planned [data-include]:not([disabled])").first();
+const keepId = await firstPlanned.getAttribute("data-include");
+await p.locator("details.planned").evaluate((d) => (d.open = true));
+await firstPlanned.check();
+assert.equal(await p.locator(`#app > section[data-section="${keepId}"] [data-set]`).count() > 0 || await p.locator(`section[data-section="${keepId}"]`).count() > 0, true);
+assert.match(await p.textContent("details.planned summary"), /keep 2 of/);
+await p.locator(`details.planned [data-include="${keepId}"]`).uncheck();
+assert.match(await p.textContent("details.planned summary"), /keep 1 of/);
 await p.screenshot({ path: "/tmp/shots/mods.png", fullPage: true });
 await p.uncheck("#different");
 // progress shows the swap and the add under Your added exercises; the clean notes the swap

@@ -268,7 +268,7 @@ export function customExercise(spec, sets, from = null) {
 export function applyMods(store, s) {
   const m = modsOf(store, s.id);
   if (!Object.keys(m.swaps || {}).length && !(m.added || []).length && !m.different) return s;
-  const out = { ...s, different: Boolean(m.different) };
+  const out = { ...s, different: Boolean(m.different), include: m.include || [] };
   out.exercises = s.exercises.map((e) => {
     const sw = m.swaps?.[e.id];
     return sw ? customExercise(sw, (sw.sets || e.sets) + (m.extra?.[sw.id] || 0), e) : e;
@@ -279,7 +279,7 @@ export function applyMods(store, s) {
 export function setMods(store, sid, fn) {
   const next = M.clone(store);
   const m = M.clone(modsOf(store, sid));
-  m.swaps ||= {}; m.added ||= []; m.extra ||= {};
+  m.swaps ||= {}; m.added ||= []; m.extra ||= {}; m.include ||= [];
   fn(m);
   next.settings[`mods:${sid}`] = m;
   return next;

@@ -35,6 +35,6 @@
 - Log-side only: stored per session in `settings["mods:<sessionId>"]` (swaps, added, extra sets, different flag). The program files are never changed, and the session record keeps the planned snapshot.
 - Swap: replaces one exercise for that session with a named lift (`sw-<id>`); Undo restores the planned lift and keeps any logged swap sets in history.
 - + Add exercise: appended after the workout (`add-<id>`), weight × reps or weight × distance; Remove marks its sets skipped.
-- Did a different workout: the planned work folds into a collapsed "Planned workout" section that can still be logged.
+- Did a different workout: the planned work folds into a "Planned workout · keep N of M" list with a switch per exercise. Kept items become normal cards (loggable, swappable); items with logged sets always stay kept.
 - Custom lifts are tracked by default (Settings > Your added exercises to turn off), never get stand-in reps, and chart under "Your added exercises". Program lift cards list the dates they were swapped out.
 - Browser check: `node tests/mods-browser.js <backup.json>` (asserts no existing log changes).

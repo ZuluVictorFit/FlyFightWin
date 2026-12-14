@@ -135,6 +135,16 @@ function formHtml(type, e) {
   <div class="frow"><button class="btn" data-act="form-cancel">Cancel</button><button class="btn solid" data-act="${type}-save" data-id="${esc(e?.id || "")}">${type === "swap" ? "Swap for today" : "Add to today"}</button></div>
   ${type === "swap" ? `<p class="hint">Only this session changes. The program stays the same.</p>` : ""}</div>`;
 }
+// Different workout: pick planned items to keep (they become normal cards), the rest stay folded away.
+// Anything already logged counts as kept, so no entry is ever hidden.
+function differentHtml(s, work) {
+  const items = work.filter((e) => !e.warmup);
+  const logged = (e) => store.records.some((r) => r.type === "set" && r.status === "done" && r.id.startsWith(`set:${s.id}:${e.id}:`));
+  const kept = (e) => s.include.includes(e.id.replace(/^sw-/, "")) || logged(e);
+  const pick = items.map((e) => `<div class="row"><span>${esc(e.name)}<small class="hint" style="display:block">${esc(e.custom ? `Swapped for ${e.swappedFor}` : [e.prescription, e.intensity].filter(Boolean).join(" · "))}</small></span>${sw(`data-include="${esc(e.id.replace(/^sw-/, ""))}"${logged(e) ? ' disabled title="Has logged sets"' : ""}`, kept(e))}</div>`).join("");
+  const nk = items.filter(kept).length;
+  return `<details class="planned"${!nk || st.plannedOpen === s.id ? " open" : ""}><summary>Planned workout · keep ${nk} of ${items.length}</summary><p class="hint">Turn on what you are still doing. It moves into today's list.</p>${pick}</details>${items.filter(kept).map((e) => exerciseHtml(s, e)).join("")}`;
+}
 function renderToday() {
   const s = session();
   const date = L.dateFor(store, block, s);
@@ -157,7 +167,7 @@ function renderToday() {
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
   ${toggle}
   ${list("Warm-up", warm)}
-  ${s.different ? `<details class="planned"><summary>Planned workout · ${n} exercise${n === 1 ? "" : "s"}</summary>${workHtml}</details>` : workHtml}
+  ${s.different ? differentHtml(s, work) : workHtml}
   ${addBlock}
   ${list("Cool-down", cool)}`;
 }
@@ -366,6 +376,12 @@ function wire() {
     const t = ev.target;
     if (t.id === "restore1" || t.id === "restore2") return restore(t.files[0]);
     if (t.id === "who") { flush(); st.athlete = t.value; render(); return; }
+    if (t.dataset.include) {
+      const id = t.dataset.include, on = t.checked, sid = baseSession().id;
+      st.plannedOpen = sid; // keep the list open while picking
+      try { commit(L.setMods(store, sid, (m) => { m.include = on ? [...new Set([...m.include, id])] : m.include.filter((x) => x !== id); })); render(); } catch (err) { notify(err.message); }
+      return;
+    }
     if (t.id === "different") {
       const sid = baseSession().id;
       try { commit(L.setMods(store, sid, (m) => { m.different = t.checked; })); render(); } catch (err) { notify(err.message); }
