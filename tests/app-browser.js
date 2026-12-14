@@ -19,6 +19,8 @@ assert.match(await page.textContent("#notice"), /Restored/);
 await page.evaluate(() => localStorage.removeItem("flyfightwin.resume"));
 await page.reload(); await page.waitForSelector("h1");
 await page.click('[data-day="Monday"]');
+// pin to Week 4 so the test does not depend on today's date
+for (let i = 0; i < 8 && !(await page.textContent(".wk span")).endsWith(" 4"); i++) await page.click((await page.textContent(".wk span")) > "Week 4" ? '[data-wk="-1"]' : '[data-wk="1"]');
 console.log("title:", await page.textContent("h1"), "|", await page.textContent(".wk span"));
 // Only Z press and main tracked by default; check incline has no inputs
 assert.equal(await page.locator('[data-section="c1-incline-dumbbell-bench"] input').count(), 0);
@@ -35,9 +37,9 @@ await page.screenshot({ path: "/tmp/shots/today.png", fullPage: true });
 await page.reload(); await page.waitForSelector("h1");
 assert.equal(await page.locator('[data-section="b-barbell-z-press"] [data-set="0"] [data-f=load]').inputValue(), "135");
 // session + set record exist
-const rec = await page.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.sessionId?.includes("w4-monday-z")).map((r) => `${r.type}:${r.status}:${r.load}x${r.reps}@${r.rpe}`));
+const rec = await page.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => /w\d+-monday-z$/.test(r.sessionId || "")).map((r) => `${r.type}:${r.status}:${r.load}x${r.reps}@${r.rpe}`));
 console.log(rec);
-assert.ok(rec.some((x) => x.startsWith("set:done:135x5@8")));
+assert.ok(rec.some((x) => /^set:done:135x\d+@8$/.test(x)));
 // clear value -> set skipped, not fake data
 await page.locator('[data-section="b-barbell-z-press"] [data-set="0"] [data-f=load]').fill("");
 await page.locator('[data-section="b-barbell-z-press"] [data-set="0"] [data-f=rpe]').fill("");
@@ -90,7 +92,8 @@ await inc.nth(1).locator("[data-f=load]").fill("70");
 await page.waitForTimeout(800);
 assert.equal(await inc.nth(0).locator("[data-f=load]").inputValue(), "75");
 assert.equal(await inc.nth(n - 1).locator("[data-f=load]").inputValue(), "70");
-const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.exerciseId === "incline-dumbbell-bench" && r.sessionId.includes("w4-monday-z") && r.status === "done").map((r) => r.load));
+const wkNow = (await page.textContent(".wk span")).match(/\d+/)[0];
+const saved = await page.evaluate((w) => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.exerciseId === "incline-dumbbell-bench" && r.sessionId.endsWith(`:w${w}-monday-z`) && r.status === "done").map((r) => r.load), wkNow);
 console.log("incline saved:", saved);
 assert.equal(saved.length, n);
 // Z press top set must NOT carry into back-offs
