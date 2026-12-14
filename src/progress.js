@@ -33,6 +33,31 @@ export function trend(values, tol, lowerIsBetter = false) {
   const up = lowerIsBetter ? -change : change;
   return up > tol ? "up" : up < -tol ? "down" : "flat";
 }
+// Progress means beating your previous best recently, not a line fit through old lows.
+// better(a, b): b beats a meaningfully. below(best, x): x is clearly under the best.
+// Progressing: one of the last 2 points beats every point before it. Declining: the last 2 are both clearly
+// below the best so far and the slope is down. Otherwise maintaining. Fewer than 3 points: none.
+export function judge(points, better, below, slope) {
+  if (points.length < 3) return "none";
+  for (let i = Math.max(1, points.length - 2); i < points.length; i++) if (points.slice(0, i).every((p) => better(p, points[i]))) return "up";
+  const last2 = points.slice(-2), best = points.reduce((a, b) => (better(a, b) ? b : a));
+  if (last2.every((p) => p !== best && below(best, p)) && slope === "down") return "down";
+  return "flat";
+}
+const byValue = (tolUp, tolDown, lowerIsBetter = false) => [
+  (a, b) => (lowerIsBetter ? b < a * (1 - tolUp) : b > a * (1 + tolUp)),
+  (best, x) => (lowerIsBetter ? x > best * (1 + tolDown) : x < best * (1 - tolDown)),
+];
+const weightReps = [
+  (a, b) => b.w > a.w || (b.w === a.w && (b.r ?? 0) > (a.r ?? 0)),
+  (best, x) => x.w < best.w * 0.97 || (x.w === best.w && (x.r ?? 0) <= (best.r ?? 0) - 2),
+];
+// Top of the prescribed reps for this session: "8-10 reps" -> 10 (range), "8 reps" / "10 / side" -> 8 / 10 (fixed).
+export function repTarget(prescription = "") {
+  const m = /^(\d+)\s*-\s*(\d+)\s*(?:reps|\/)/.exec(prescription) || /^(\d+)\s*(?:reps\b|\/\s*(?:side|leg)|\/leg)/.exec(prescription);
+  if (!m) return null;
+  return m[2] ? { top: Number(m[2]), range: true } : { top: Number(m[1]), range: false };
+}
 const TREND = { up: ["Progressing", "var(--gold)"], flat: ["Maintaining", "var(--muted)"], down: ["Declining", DECLINE], none: ["–", "var(--muted)"] };
 
 function setText(r) {
@@ -92,21 +117,34 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
     const heavy = pts.reduce((a, b) => (better(a, b) ? b : a));
     const first = useE ? es[0]?.e : pts[0].w, last = useE ? es[es.length - 1]?.e : pts[pts.length - 1].w;
     const delta = (useE ? es.length : pts.length) > 1 ? last - first : null;
-    let tr, change = delta == null ? "–" : `${delta >= 0 ? "+" : ""}${delta} lb`;
-    if (useE && es.length >= 3) tr = trend(es.map((p) => p.e), 0.02);
+    let change = delta == null ? "–" : `${delta >= 0 ? "+" : ""}${delta} lb`;
+    let tr;
+    if (useE && es.length >= 3) tr = judge(es.map((p) => p.e), ...byValue(0.01, 0.03), trend(es.map((p) => p.e), 0.02));
     else {
-      tr = trend(pts.map((p) => p.w), 0.02);
-      const win = pts.slice(-6);
-      // same weight across the window: more reps at that weight is the progress signal
-      if (win.length >= 3 && win.every((p) => p.w === win[0].w)) tr = trend(win.map((p) => p.h.reps ?? 0), 0.02);
+      const wr = pts.map((p) => ({ w: p.w, r: p.h.reps }));
+      const win = pts.slice(-6), flatW = win.every((p) => p.w === win[0].w);
+      tr = judge(wr, ...weightReps, flatW ? trend(win.map((p) => p.h.reps ?? 0), 0.02) : trend(pts.map((p) => p.w), 0.02));
       const a = pts[0], b = pts[pts.length - 1];
       if (!useE && pts.length > 1 && a.w === b.w && a.h.reps != null && b.h.reps != null) { const d = b.h.reps - a.h.reps; change = `${d >= 0 ? "+" : ""}${d} reps`; }
+    }
+    // Double-progression cue: at the current weight, all sets hit the top of the rep range (or beat a fixed target)
+    // in 2 of the last 3 sessions.
+    let ready = false;
+    if (!useE && L.groupOf(e) !== "powerlift" && L.groupOf(e) !== "power") {
+      const cur = pts[pts.length - 1].w, recent = pts.slice(-3);
+      const tops = recent.filter((p) => {
+        if (p.w !== cur) return false;
+        const ex = sessions.get(p.sid)?.exercises.find((x) => x.exerciseId === e.exerciseId), tg = repTarget(ex?.prescription);
+        const rs = bySession.get(p.sid).filter((r) => r.load === cur);
+        return tg && rs.length && rs.every((r) => r.reps != null && (tg.range ? r.reps >= tg.top : r.reps > tg.top));
+      });
+      ready = recent.length >= 2 && tops.length >= 2;
     }
     const hx = heavy.h, sub = [hx.reps != null ? `× ${hx.reps}` : "", hx.distance ? `${hx.distance} yd` : "", hx.rpe != null ? `@ ${hx.rpe}` : ""].filter(Boolean).join(" ");
     const stats = useE
       ? [["e1RM now", last != null ? `${last} lb` : "–", true], ["Change", change], ["Heaviest", `${heavy.w} lb`, false, sub]]
       : [["Heaviest", `${heavy.w} lb`, true, sub], ["Change", change]];
-    cards.push({ key: e.exerciseId, title: e.name, useE, pts, stats, trend: tr });
+    cards.push({ key: e.exerciseId, title: e.name, useE, pts, stats, trend: tr, ready });
   }
   // Runs: one "Running fitness" card (VDOT equivalent of each quality session) and one "Easy runs" pace card.
   const fit = new Map(), easy = new Map();
@@ -147,7 +185,7 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
       const first = pts[0].w, last = pts[pts.length - 1].w, d = Math.round((last - first) * 10) / 10;
       cards.push({ key: "run:fitness", title: "Running fitness", vdot: true, ref: opts.vdotRef || null, pts,
         stats: [["VDOT now", last.toFixed(1), true], ["Change", pts.length > 1 ? `${d >= 0 ? "+" : ""}${d.toFixed(1)}` : "–"]],
-        trend: trend(pts.map((p) => p.w), 0.01) });
+        trend: judge(pts.map((p) => p.w), ...byValue(0.01, 0.03), trend(pts.map((p) => p.w), 0.01)) });
     }
   }
   if (easy.size) {
@@ -158,7 +196,7 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
     const first = pts[0].w, last = pts[pts.length - 1].w, d = last - first;
     cards.push({ key: "run:easy", title: "Easy runs", run: true, pts,
       stats: [["Latest", `${clock(last)} /mi`, true], ["Change", pts.length > 1 ? `${d <= 0 ? "-" : "+"}${clock(Math.abs(d))} /mi` : "–"]],
-      trend: trend(pts.map((p) => p.w), 0.01, true) });
+      trend: judge(pts.map((p) => p.w), ...byValue(0.01, 0.03, true), trend(pts.map((p) => p.w), 0.01, true) === "up" ? "up" : trend(pts.map((p) => p.w), 0.01, true) === "down" ? "down" : "flat") });
   }
   return cards;
 }
@@ -221,5 +259,5 @@ export function cardHtml(c, blocks) {
   const stats = c.stats.map(([k, v, gold, sub]) => `<div>${esc(k)}<b class="${gold ? "g" : ""}">${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ""}</b></div>`).join("");
   const ref = `<svg width="18" height="12" aria-hidden="true"><line x1="0" x2="18" y1="6" y2="6" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>`;
   const legend = `<span>${dot}${c.vdot ? "Session VDOT" : c.run ? "Avg pace" : "Heaviest set"}</span>${c.pts.length > 1 ? `<span>${dash}Trend</span>` : ""}${c.useE ? `<span>${solid}Estimated 1RM</span><span>${ring}Best e1RM</span>` : ""}${c.vdot ? `${c.ref ? `<span>${ref}Pace VDOT</span>` : ""}<span>${ring}Time trial</span>` : ""}`;
-  return `<div class="pcard" data-key="${esc(c.key)}"><h3>${esc(c.title)}</h3><div class="pst">${stats}<div>Trend<br><span class="ptr" style="color:${tc};border-color:${tc}">${tl}</span></div></div>${chartSvg(c, blocks)}<div class="plg">${legend}</div><div class="pro">${readout(c, c.pts.length - 1)}</div></div>`;
+  return `<div class="pcard" data-key="${esc(c.key)}"><h3>${esc(c.title)}</h3><div class="pst">${stats}<div>Trend<br><span class="ptr" style="color:${tc};border-color:${tc}">${tl}</span></div></div>${c.ready ? `<p class="pready">Ready to add weight</p>` : ""}${chartSvg(c, blocks)}<div class="plg">${legend}</div><div class="pro">${readout(c, c.pts.length - 1)}</div></div>`;
 }

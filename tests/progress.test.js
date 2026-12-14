@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildCards, trend, chartSvg, readout, vdotFromPace } from "../src/progress.js";
+import { buildCards, trend, chartSvg, readout, vdotFromPace, judge, repTarget } from "../src/progress.js";
 import * as C from "../src/calculations.js";
 const load = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const blocks = [{ id: "athletic-strength-8", title: "Block 1", start: "2026-11-16", program: load("../data/program.json") }, { id: "athletic-strength-8-block2", title: "Block 2", start: "2027-01-11", program: load("../data/block2.json") }];
@@ -72,6 +72,28 @@ test("same weight, more reps: heaviest is the latest top-rep session, change and
   const recs = [["w1", "2026-11-17", 8], ["w2", "2026-11-23", 8], ["w3", "2026-11-30", 10], ["w4", "2026-12-07", 8], ["w5", "2026-12-14", 10]].flatMap(([w, d, r]) => [0, 1, 2].map((i) => set(`${w}-monday-z`, "incline-dumbbell-bench", i, 80, r, null, d)));
   const c = buildCards(store(recs, { "trackx:z:incline-dumbbell-bench": "on" }), blocks, "z", "all", "x")[0];
   assert.deepEqual(c.stats, [["Heaviest", "80 lb", true, "× 10"], ["Change", "+2 reps"]]);
-  assert.equal(c.trend, "up");
+  assert.equal(c.trend, "flat"); // 80x10 matched, not beaten: maintaining
+  assert.equal(c.ready, true); // W3 hit the top of 9-10, W5 beat the fixed 8: 2 of last 3
   assert.match(chartSvg(c, blocks), />80×10</);
+});
+
+test("trend means beating your previous best recently", () => {
+  const wr = [(a, b) => b.w > a.w || (b.w === a.w && b.r > a.r), (best, x) => x.w < best.w * 0.97 || (x.w === best.w && x.r <= best.r - 2)];
+  const P = (...xs) => xs.map(([w, r]) => ({ w, r }));
+  assert.equal(judge(P([80, 8], [80, 8], [80, 10], [80, 8], [80, 10]), ...wr, "up"), "flat");
+  assert.equal(judge(P([80, 8], [80, 10], [80, 8], [80, 10], [80, 11]), ...wr, "up"), "up");
+  assert.equal(judge(P([65, 10], [70, 10], [75, 10]), ...wr, "up"), "up");
+  assert.equal(judge(P([80, 10], [80, 10], [80, 8], [80, 7]), ...wr, "down"), "down");
+  assert.equal(judge(P([80, 10], [80, 10], [80, 8], [80, 10]), ...wr, "flat"), "flat"); // one bad day is not a decline
+  const e = [(a, b) => b > a * 1.01, (best, x) => x < best * 0.97];
+  assert.equal(judge([156, 169, 175, 185], ...e, "up"), "up");
+  assert.equal(judge([502, 498, 500], ...e, "flat"), "flat"); // within RPE noise
+  assert.equal(judge([100, 110], ...e, "up"), "none");
+});
+test("ready to add weight only for rep ranges topped or fixed targets beaten", () => {
+  assert.deepEqual(repTarget("8-10 reps"), { top: 10, range: true });
+  assert.deepEqual(repTarget("8 reps"), { top: 8, range: false });
+  const recs = ["w1", "w2", "w3"].flatMap((w, i) => [0, 1].map((k) => set(`${w}-monday-z`, "barbell-bent-over-row", k, 155, 8, null, "x")));
+  const c = buildCards(store(recs, { "trackx:z:barbell-bent-over-row": "on" }), blocks, "z", "all", "x")[0];
+  assert.equal(c.ready, false); // 8 reps prescribed, 8 done: compliance, not a cue
 });

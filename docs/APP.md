@@ -28,3 +28,5 @@
 - Running fitness: each T, I, M and 2-mile-pace session converts to the VDOT whose prescribed pace equals the average pace run (inverse of the app's pace engine); time trials use the race formula and get a gold ring. Distance-weighted per session. R sessions and easy runs are excluded. Time-based reps use the prescribed duration as the time. Dashed line = current pace VDOT.
 - Easy runs: separate pace card (E and long easy runs), falling line = faster.
 - Lifts without e1RM: dot labels show weight × reps; if the weight is unchanged the Change stat and trend count reps.
+- Trend (replaces the slope-only rule): Progressing = one of the last 2 sessions beat every earlier session (e1RM by more than 1%; otherwise more weight, or more reps at the same weight; VDOT by 1%; easy pace 1% faster). Declining = the last 2 are both clearly below the best (3%, or 2+ reps fewer at the same weight) and the slope is down. Otherwise Maintaining. Under 3 sessions: "–".
+- "Ready to add weight" (non-barbell, non-power lifts): at the current weight, every set hit the top of a prescribed rep range, or beat a fixed rep target, in 2 of the last 3 sessions.
