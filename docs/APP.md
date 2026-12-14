@@ -19,3 +19,9 @@
 - Percent-of-e1RM rows (Block 2) show exact targets; RPE-prescribed top sets show a range (`src/targets.js`).
 - e1RM = highest estimate among the athlete's last 4 logged top sets (slot 1) of the same lift, from the RTS chart (needs load, reps and RPE; sets without RPE are ignored). Range = load for the prescribed reps at the low and high end of the prescribed RPE band, rounded to 5 lb.
 - No progression factor is assumed. The range moves with logged data and with the week's prescribed reps and RPE.
+
+## Progress page
+- `src/progress.js`. One card per tracked exercise (follows the Settings tracking toggles) plus one card per run pace type (E, T, I, R, 2-mile).
+- Gold dot = heaviest set of the session. Grey line = e1RM from the top-set row (same basis as the target range), only for main barbell, SSB and trap bar lifts. Crimson (#B5303F, a lighter screen tint of brand crimson) dotted line joins the heaviest sets. Gold ring = best e1RM.
+- Trend: least-squares fit over the last 6 points; ±2% of the mean for lifts (e1RM when available, else weight), ±1% for runs (faster = progressing). Fewer than 3 points shows "–".
+- Range: Block, Last 8 weeks (default), All. Run charts use a normal axis, so a falling line means faster.

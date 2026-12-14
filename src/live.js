@@ -22,6 +22,7 @@ const SETS = {
   carry: ids("sled-push backward-sled-drag voltra-sled-pull-mode voltra-resisted-backward-step-outs heavy-sandbag-front-carry heavy-sandbag-bear-hug-carry sled-push-out-hand-over-hand-rope-pull-back heavy-dumbbell-suitcase-carry"),
   lower: ids("dumbbell-box-step-up leg-press-optional rear-foot-elevated-split-squat dumbbell-single-leg-rdl"),
 };
+export const e1rmIds = SETS.main;
 export const mainIds = new Set([...SETS.main, ...SETS.powerlift]);
 export function groupOf(e) {
   if (e.warmup) return null;

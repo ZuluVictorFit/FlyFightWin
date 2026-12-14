@@ -3,6 +3,7 @@ import * as C from "./calculations.js";
 import * as L from "./live.js";
 import { effectiveSession } from "./program.js";
 import { targetLine } from "./targets.js";
+import * as P from "./progress.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) =>
@@ -126,26 +127,13 @@ function renderToday() {
   ${work.map((e) => (e.warmup ? rampHtml(e) : exerciseHtml(s, e))).join("")}
   ${list("Cool-down", cool)}`;
 }
+let pcards = [];
 function renderProgress() {
-  const mine = store.records.filter((r) => r.type === "set" && r.athlete === st.athlete && r.status === "done");
-  const lifts = [...new Set(mine.filter((r) => r.load != null).map((r) => r.exerciseId))];
-  let h = `<p class="eyebrow">History</p><h1>Progress</h1>`;
-  const top = (id) => {
-    const by = new Map();
-    for (const r of mine.filter((x) => x.exerciseId === id && x.load != null)) {
-      const k = r.sessionId;
-      if (!by.has(k) || r.load > by.get(k).load) by.set(k, r);
-    }
-    return [...by.values()].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 8);
-  };
-  const main = lifts.filter((id) => L.mainIds.has(id));
-  for (const id of main)
-    h += `<h2 style="margin-top:18px">${esc(id.replace(/-/g, " "))}</h2><table>${top(id).map((r) => `<tr><td>${esc(r.date)}</td><td>${r.load} × ${r.reps ?? ""}</td><td>${r.rpe ? `RPE ${r.rpe}` : ""}</td></tr>`).join("")}</table>`;
-  const runs = mine.filter((r) => r.seconds > 0 && r.distance > 0).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 12);
-  if (runs.length)
-    h += `<h2 style="margin-top:18px">Runs</h2><table>${runs.map((r) => `<tr><td>${esc(r.date)}</td><td>${r.distance} ${r.distanceUnit}</td><td>${L.toClock(r.seconds)}</td><td>${r.averagePaceSecondsPerMile ? C.clock(r.averagePaceSecondsPerMile) + " /mi" : ""}</td></tr>`).join("")}</table>`;
-  if (!main.length && !runs.length) h += `<p class="muted">Nothing logged yet. Tracked lifts and runs appear here.</p>`;
-  return h;
+  const range = st.prange || "8w";
+  pcards = P.buildCards(store, blocks, st.athlete, range, block.id);
+  const seg = [["block", "Block"], ["8w", "Last 8 weeks"], ["all", "All"]].map(([k, l]) => `<button data-prange="${k}" aria-pressed="${k === range}">${l}</button>`).join("");
+  const body = pcards.length ? pcards.map((c) => P.cardHtml(c, blocks)).join("") : `<p class="muted">Nothing logged in this range. Tracked lifts and runs appear here.</p>`;
+  return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${body}`;
 }
 function sw(attrs, on) {
   return `<input class="sw" type="checkbox" role="switch" ${attrs} ${on ? "checked" : ""}>`;
@@ -328,8 +316,16 @@ function wire() {
     }
   });
   app.addEventListener("click", (ev) => {
+    const pt = ev.target.closest(".pt");
+    if (pt) {
+      const c = pcards.find((x) => x.key === pt.dataset.card);
+      const box = pt.closest(".pcard")?.querySelector(".pro");
+      if (c && box) box.innerHTML = P.readout(c, Number(pt.dataset.i));
+      return;
+    }
     const b = ev.target.closest("button");
     if (!b) return;
+    if (b.dataset.prange) { st.prange = b.dataset.prange; render(); return; }
     flush();
     if (b.dataset.day) { st.day = b.dataset.day; render(); window.scrollTo(0, 0); }
     else if (b.dataset.block) { jumpToToday(blocks.find((x) => x.id === b.dataset.block)); st.tab = "Today"; render(); window.scrollTo(0, 0); }
