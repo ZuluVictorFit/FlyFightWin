@@ -102,9 +102,20 @@ test("workout card cue: last heaviest set by program day, ready to add weight, i
   const recs = [["w1", 8], ["w2", 8], ["w3", 10], ["w4", 8], ["w5", 10]].flatMap(([w, r]) => [0, 1, 2].map((i) => set(`${w}-monday-z`, "incline-dumbbell-bench", i, 80, r, null, "2026-12-14")));
   const inc = blocks[0].program.sessions.find((s) => s.id.endsWith("w6-monday-z")).exercises.find((e) => e.exerciseId === "incline-dumbbell-bench");
   const s6 = liftCue(store(recs), blocks, "z", inc, "athletic-strength-8:w6-monday-z");
-  assert.deepEqual([s6.last.sessionId.split(":")[1], s6.last.reps, s6.ready], ["w5-monday-z", 10, true]);
+  assert.deepEqual([s6.last.sessionId.split(":")[1], s6.last.reps, s6.last.slot, s6.ready], ["w5-monday-z", 10, 2, true]); // last set, not heaviest
   const s4 = liftCue(store(recs), blocks, "z", inc, "athletic-strength-8:w4-monday-z");
   assert.deepEqual([s4.last.sessionId.split(":")[1], s4.ready], ["w3-monday-z", false]);
   const zp = blocks[0].program.sessions.find((s) => s.id.endsWith("w6-monday-z")).exercises.find((e) => e.exerciseId === "barbell-z-press");
   assert.equal(liftCue(store([set("w1-monday-z", "barbell-z-press", 0, 125, 5, 7.5, "x")]), blocks, "z", zp, "athletic-strength-8:w6-monday-z").ready, false);
+});
+
+test("unweighted swapped/added work charts best reps; Last shows the final set even when lighter", async () => {
+  const { liftCue } = await import("../src/progress.js");
+  const recs = [["w1", 12], ["w2", 15], ["w3", 15]].flatMap(([w, r]) => [0, 1].map((i) => ({ ...set(`${w}-monday-z`, "hanging-leg-raise", i, null, r - i, null, "x"), custom: "swap", prescriptionSnapshot: { name: "Hanging leg raise" } })));
+  const c = buildCards(store(recs), blocks, "z", "all", "x").find((x) => x.key === "hanging-leg-raise");
+  assert.deepEqual([c.unit, c.pts.map((p) => p.w), c.stats], ["reps", [12, 15, 15], [["Best", "15 reps", true], ["Change", "+3 reps"]]]);
+  assert.equal(c.trend, "up"); // 15 beat 12 within the last 2 sessions
+  const zp = blocks[0].program.sessions.find((s) => s.id.endsWith("w6-monday-z")).exercises.find((e) => e.exerciseId === "barbell-z-press");
+  const cue = liftCue(store([set("w5-monday-z", "barbell-z-press", 0, 155, 4, 8, "x"), set("w5-monday-z", "barbell-z-press", 1, 135, 5, null, "x")]), blocks, "z", zp, "athletic-strength-8:w6-monday-z");
+  assert.deepEqual([cue.last.load, cue.last.reps], [135, 5]);
 });

@@ -95,7 +95,7 @@ function readyFromPoints(pts, bySession, sessions, e) {
   });
   return recent.length >= 2 && tops.length >= 2;
 }
-// For the workout card: the most recent earlier session's heaviest set, and whether the lift is ready to add weight.
+// For the workout card: the last set logged in the most recent earlier session, and whether the lift is ready to add weight.
 // Uses program days (not entry dates) and ignores the session being viewed.
 export function liftCue(store, blocks, athlete, e, currentSid) {
   const planned = L.plannedDates(store, blocks), sessions = new Map(), here = planned(currentSid, "");
@@ -112,7 +112,9 @@ export function liftCue(store, blocks, athlete, e, currentSid) {
     return { sid, date: planned(sid, h.date || ""), w: h.load, h };
   }).sort((a, b) => a.date.localeCompare(b.date));
   if (!pts.length) return null;
-  return { last: pts[pts.length - 1].h, ready: readyFromPoints(pts, bySession, sessions, e) };
+  // "Last" is the final set you logged in that session (by set order), not the heaviest.
+  const lastSet = [...bySession.get(pts[pts.length - 1].sid)].sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0) || (a.updatedAt || "").localeCompare(b.updatedAt || "")).at(-1);
+  return { last: lastSet, ready: readyFromPoints(pts, bySession, sessions, e) };
 }
 // Builds card data. blocks: [{id,title,program}], range: "block" | "8w" | "all".
 export function buildCards(store, blocks, athlete, range, blockId, today = L.today(), opts = {}) {
@@ -149,7 +151,22 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
       if (!bySession.has(r.sessionId)) bySession.set(r.sessionId, []);
       bySession.get(r.sessionId).push(r);
     }
-    if (!bySession.size) continue;
+    if (!bySession.size) {
+      // Unweighted swapped/added work (leg raises, holds, carries by distance): chart the best reps, distance or time.
+      if (!e.custom) continue;
+      const rs = mine.filter((x) => x.exerciseId === e.exerciseId);
+      const metric = ["reps", "distance", "seconds"].find((k) => rs.some((r) => r[k] > 0));
+      if (!metric) continue;
+      const unit = { reps: "reps", distance: "yd", seconds: "time" }[metric], show = (v) => (unit === "time" ? clock(v) : `${v} ${unit}`);
+      const by = new Map();
+      for (const r of rs.filter((x) => x[metric] > 0)) { if (!by.has(r.sessionId)) by.set(r.sessionId, []); by.get(r.sessionId).push(r); }
+      const pts = [...by.entries()].map(([sid, xs]) => ({ sid, date: xs.map((r) => r.date).filter(Boolean).sort()[0] || "", w: Math.max(...xs.map((r) => r[metric])), sets: collapse([...xs].sort((a, b) => b[metric] - a[metric]).map((r) => [r.reps ? `${r.reps} reps` : "", r.distance ? `${r.distance} yd` : "", r.seconds ? clock(r.seconds) : "", r.rpe != null ? `@ RPE ${r.rpe}` : "", r.rir != null ? `${r.rir} RIR` : ""].filter(Boolean).join(" · "))) })).sort((a, b) => a.date.localeCompare(b.date));
+      const d = pts.length > 1 ? pts[pts.length - 1].w - pts[0].w : null;
+      cards.push({ key: e.exerciseId, title: e.name, unit, pts, added: true, swapped: [],
+        stats: [["Best", show(Math.max(...pts.map((p) => p.w))), true], ["Change", d == null ? "–" : `${d >= 0 ? "+" : "-"}${unit === "time" ? clock(Math.abs(d)) : `${Math.abs(d)} ${unit}`}`]],
+        trend: unit === "time" ? "none" : judge(pts.map((p) => p.w), ...byValue(0.0001, 0.1), trend(pts.map((p) => p.w), 0.02)) });
+      continue;
+    }
     const useE = L.e1rmIds.has(e.exerciseId);
     const pts = [...bySession.entries()].map(([sid, rs]) => {
       const sorted = [...rs].sort((a, b) => b.load - a.load || (b.reps ?? 0) - (a.reps ?? 0));
@@ -246,12 +263,12 @@ export function chartSvg(c, blocks) {
   const W = 340, H = 180, ml = 40, mr = 16, mt = 28, mb = 26, pw = W - ml - mr, ph = H - mt - mb, n = c.pts.length;
   const vals = c.pts.flatMap((p) => [p.w, p.e]).filter((v) => v != null).concat(c.ref ? [c.ref] : []);
   const span = Math.max(...vals) - Math.min(...vals);
-  const step = niceStep(Math.max(span, c.vdot ? 0.5 : 1), c.vdot ? "vdot" : c.run);
+  const step = niceStep(Math.max(span, c.vdot ? 0.5 : 1), c.vdot ? "vdot" : c.run || c.unit === "time");
   const lo = Math.floor((Math.min(...vals) - step * 0.6) / step) * step, hi = Math.ceil((Math.max(...vals) + step * 0.6) / step) * step;
   const X = (i) => ml + (n === 1 ? pw / 2 : pw * (0.08 + (0.84 * i) / (n - 1)));
   const Y = (v) => mt + ph * (1 - (v - lo) / (hi - lo));
-  const fmt = (v) => (c.run ? clock(v) : c.vdot ? (step < 1 ? v.toFixed(1) : String(Math.round(v))) : String(v));
-  const lab = (p) => (c.run ? clock(p.w) : c.vdot ? p.w.toFixed(1) : p.h?.reps != null ? `${p.w}×${p.h.reps}` : String(p.w));
+  const fmt = (v) => (c.unit === "time" ? clock(v) : c.run ? clock(v) : c.vdot ? (step < 1 ? v.toFixed(1) : String(Math.round(v))) : String(v));
+  const lab = (p) => (c.unit ? (c.unit === "time" ? clock(p.w) : String(p.w)) : c.run ? clock(p.w) : c.vdot ? p.w.toFixed(1) : p.h?.reps != null ? `${p.w}×${p.h.reps}` : String(p.w));
   let s = `<svg class="pc" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.title)} progress chart">`;
   for (let v = lo; v <= hi; v += step) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-opacity=".5"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`;
   if (c.run) s += `<text x="${W - mr}" y="${mt - 14}" text-anchor="end" class="ax">Faster ↓</text>`;
@@ -295,7 +312,7 @@ export function cardHtml(c, blocks) {
   const [tl, tc] = TREND[c.trend];
   const stats = c.stats.map(([k, v, gold, sub]) => `<div>${esc(k)}<b class="${gold ? "g" : ""}">${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ""}</b></div>`).join("");
   const ref = `<svg width="18" height="12" aria-hidden="true"><line x1="0" x2="18" y1="6" y2="6" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>`;
-  const legend = `<span>${dot}${c.vdot ? "Session VDOT" : c.run ? "Avg pace" : "Heaviest set"}</span>${c.pts.length > 1 ? `<span>${dash}Trend</span>` : ""}${c.useE ? `<span>${solid}Estimated 1RM</span><span>${ring}Best e1RM</span>` : ""}${c.vdot ? `${c.ref ? `<span>${ref}Pace VDOT</span>` : ""}<span>${ring}Time trial</span>` : ""}`;
+  const legend = `<span>${dot}${c.vdot ? "Session VDOT" : c.run ? "Avg pace" : c.unit ? `Best ${c.unit === "time" ? "time" : c.unit}` : "Heaviest set"}</span>${c.pts.length > 1 ? `<span>${dash}Trend</span>` : ""}${c.useE ? `<span>${solid}Estimated 1RM</span><span>${ring}Best e1RM</span>` : ""}${c.vdot ? `${c.ref ? `<span>${ref}Pace VDOT</span>` : ""}<span>${ring}Time trial</span>` : ""}`;
   return `<div class="pcard" data-key="${esc(c.key)}"><h3>${esc(c.title)}</h3><div class="pst">${stats}<div>Trend<br><span class="ptr" style="color:${tc};border-color:${tc}">${tl}</span></div></div>${c.ready ? `<p class="pready">Ready to add weight</p>` : ""}${chartSvg(c, blocks)}<div class="plg">${legend}</div><div class="pro">${readout(c, c.pts.length - 1)}</div>${c.swapped?.length ? `<p class="hint">Swapped out: ${c.swapped.map((d) => esc(shortDate(d))).join(", ")}</p>` : ""}</div>`;
 }
 

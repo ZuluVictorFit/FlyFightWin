@@ -95,10 +95,12 @@ function exerciseHtml(s, e) {
     body = rows.join("");
   } else if (tracked && e.custom) {
     const rows = [];
+    const F = { load: ["lb", "decimal"], reps: ["Reps", "numeric"], rpe: ["RPE", "decimal"], rir: ["RIR", "numeric"], distance: ["yd", "decimal"], time: ["Time", "numeric"] };
+    const cols = Math.min(e.fields.length, 3);
     for (let i = 0; i < e.sets; i++) {
       const v = L.valuesOf(store, s, e, i);
-      const mid = e.logAs === "dist" ? `<label class="f">yd<input inputmode="decimal" data-f="distance" value="${esc(v.distance ?? "")}"></label>` : `<label class="f">Reps<input inputmode="numeric" data-f="reps" value="${esc(v.reps ?? "")}"></label>`;
-      rows.push(`<div class="sets" style="grid-template-columns:2.2em 1fr 1fr 1fr" data-ex="${esc(e.id)}" data-set="${i}"><span class="n">${i + 1}</span><label class="f">lb<input inputmode="decimal" data-f="load" value="${esc(v.load ?? "")}"></label>${mid}<label class="f">RPE<input inputmode="decimal" data-f="rpe" value="${esc(v.rpe ?? "")}"></label></div>`);
+      const cells = e.fields.map((f) => `<label class="f">${F[f][0]}<input inputmode="${F[f][1]}" data-f="${f}" value="${esc(v[f] ?? "")}"${f === "time" ? ' placeholder="m:ss"' : ""}></label>`).join("");
+      rows.push(`<div class="sets" style="grid-template-columns:2.2em repeat(${cols},1fr)" data-ex="${esc(e.id)}" data-set="${i}"><span class="n">${i + 1}</span>${cells}</div>`);
     }
     body = `${rows.join("")}<button class="linkbtn" data-act="add-set" data-id="${esc(e.id)}">+ Add set</button>`;
   } else if (tracked) {
@@ -141,7 +143,7 @@ function formHtml(type, e) {
   const sets = type === "add" ? `<label class="f">Sets<input id="fsets" inputmode="numeric" value="3"></label>` : "";
   return `<div class="sheet"><h4>${type === "swap" ? `Swap ${esc(e.name.toLowerCase())} for` : "Add exercise"}</h4>
   <label class="f">Exercise<input id="fname" list="exnames" autocomplete="off" placeholder="Exercise name"></label><datalist id="exnames">${names}</datalist>
-  <div class="frow">${sets}<label class="f">Log as<select id="flog"><option value="reps">Weight × reps</option><option value="dist">Weight × distance</option></select></label></div>
+  ${sets ? `<div class="frow">${sets}</div>` : ""}<span class="f" style="margin-top:8px">Track</span><div class="fchk">${L.FIELDS.map(([k, l]) => `<label><input type="checkbox" name="ffield" value="${k}" ${["load", "reps", "rpe"].includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div>
   <p class="err" id="ferr"></p>
   <div class="frow"><button class="btn" data-act="form-cancel">Cancel</button><button class="btn solid" data-act="${type}-save" data-id="${esc(e?.id || "")}">${type === "swap" ? "Swap for today" : "Add to today"}</button></div>
   ${type === "swap" ? `<p class="hint">Only this session changes. The program stays the same.</p>` : ""}</div>`;
@@ -341,10 +343,12 @@ function modAction(b) {
   else if (a === "add-open") st.form = { type: "add" };
   else if (a === "form-cancel") st.form = null;
   else if (a === "swap-save" || a === "add-save") {
-    const name = $("#fname").value.trim().replace(/\s+/g, " "), logAs = $("#flog").value, sets = Math.round(Number($("#fsets")?.value || 0));
+    const name = $("#fname").value.trim().replace(/\s+/g, " "), sets = Math.round(Number($("#fsets")?.value || 0));
+    const fields = [...document.querySelectorAll("input[name=ffield]:checked")].map((x) => x.value);
     if (!name) { $("#ferr").textContent = "Enter an exercise name"; return true; }
     if (a === "add-save" && !(sets >= 1 && sets <= 12)) { $("#ferr").textContent = "Sets must be 1 to 12"; return true; }
-    const spec = { name, exerciseId: L.slug(name), logAs };
+    if (!fields.some((f) => ["reps", "distance", "time"].includes(f))) { $("#ferr").textContent = "Track reps, distance or time"; return true; }
+    const spec = { name, exerciseId: L.slug(name), fields };
     if (a === "swap-save") upd((m) => { m.swaps[id] = { ...spec, id: `sw-${id}` }; });
     else upd((m) => { m.added.push({ ...spec, id: `add-${Date.now().toString(36)}`, sets }); });
     st.form = null;

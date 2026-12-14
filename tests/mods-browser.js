@@ -64,6 +64,23 @@ await p.click('section:has(h3:text-matches("Tricep rope")) [data-act="add-remove
 assert.equal(await p.locator('section:has(h3:text-matches("Tricep rope"))').count(), 0);
 await p.click('section:has(h3:text-matches("Sandbag squat")) [data-act="swap-undo"]');
 assert.equal(await p.locator('section:has(h3:text-matches("^Hang power clean"))').count(), 1);
+// swap with only the fields you pick: leg raises tracked by reps only
+await p.click('[data-day="Monday"]');
+const abw = p.locator('section:has(h3:text-matches("^Ab wheel"))').first();
+if (await abw.count()) {
+  await abw.locator('[data-act="swap-open"]').click();
+  await p.fill("#fname", "Hanging leg raise");
+  for (const f of ["load", "rpe", "reps"]) await p.locator(`input[name=ffield][value=${f}]`).uncheck();
+  await p.click('[data-act="swap-save"]');
+  assert.equal(await p.textContent("#ferr"), "Track reps, distance or time");
+  await p.locator("input[name=ffield][value=reps]").check();
+  await p.click('[data-act="swap-save"]');
+  const lr = p.locator('section:has(h3:text-matches("Hanging leg raise"))');
+  assert.deepEqual(await lr.locator('[data-set="0"] [data-f]').evaluateAll((x) => x.map((i) => i.dataset.f)), ["reps"]);
+  await lr.locator('[data-set="0"] [data-f=reps]').fill("12");
+  await p.waitForTimeout(600);
+  await lr.locator('[data-act="swap-undo"]').click();
+} else throw Error("ab wheel not found on Monday");
 // back-offs on a main lift carry among themselves; the top set does not carry
 await p.click('[data-day="Monday"]');
 const zp = p.locator('section:has(h3:text-matches("^Barbell Z press"))');

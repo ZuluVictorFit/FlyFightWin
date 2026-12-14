@@ -196,7 +196,11 @@ export function setRecord(store, program, s, e, slot, v, date, vdot) {
     if (plan.trial ? !(r.seconds > 0 || r.averageHr > 0) : !(r.seconds > 0 || r.distance > 0 || r.averageHr > 0)) return null;
     return r;
   }
-  if (e.custom) r.custom = e.swappedFor ? "swap" : "added";
+  if (e.custom) {
+    r.custom = e.swappedFor ? "swap" : "added";
+    r.rir = num(v.rir);
+    r.seconds = v.time ? parseClock(v.time) : null;
+  }
   r.load = num(v.load);
   r.reps = num(v.reps) ?? (r.load != null || num(v.rpe) != null ? prescribedReps(e, slot.index) : null);
   r.rpe = num(v.rpe);
@@ -204,6 +208,7 @@ export function setRecord(store, program, s, e, slot, v, date, vdot) {
   else if (e.kind === "strength" && groupOf(e) === "carry" && r.load != null) {
     r.distance = num(/(\d+)\s*yd/.exec(e.prescription)?.[1]);
   }
+  if (e.custom) return r.reps > 0 || r.seconds > 0 || r.distance > 0 ? r : null; // needs reps, time or distance to count
   if (r.load == null && r.reps == null && r.rpe == null) return null;
   return r;
 }
@@ -239,7 +244,7 @@ export function valuesOf(store, s, e, index) {
   if (!r) return {};
   return e.kind === "run"
     ? { distance: r.distance ?? "", time: toClock(r.seconds), hr: r.averageHr ?? "", unit: r.distanceUnit }
-    : { load: r.load ?? "", reps: r.reps ?? "", rpe: r.rpe ?? "", distance: r.distance ?? "" };
+    : { load: r.load ?? "", reps: r.reps ?? "", rpe: r.rpe ?? "", distance: r.distance ?? "", rir: r.rir ?? "", time: r.seconds ? toClock(r.seconds) : "" };
 }
 // Older builds left unfinished work in `drafts`. Promote every checked entry to a final record.
 export function promoteDrafts(store, program) {
@@ -267,12 +272,14 @@ export function promoteDrafts(store, program) {
 
 // ---- Swapped and added work (log-side only; the program file is never changed) ----
 // Stored per session in settings["mods:<sessionId>"] = { swaps: {exInstanceId: spec}, added: [spec], extra: {id: n}, different: bool }.
-// spec = { id, name, exerciseId, logAs: "reps" | "dist", sets }
+// spec = { id, name, exerciseId, fields: ["load","reps","rpe","rir","distance","time"], sets }  (older specs: logAs "reps" | "dist")
+export const FIELDS = [["load", "Weight"], ["reps", "Reps"], ["rpe", "RPE"], ["rir", "RIR"], ["distance", "Distance"], ["time", "Time"]];
+export const fieldsOf = (spec) => spec.fields?.length ? spec.fields : spec.logAs === "dist" ? ["load", "distance", "rpe"] : ["load", "reps", "rpe"];
 export const slug = (name) => String(name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom";
 export const modsOf = (store, sid) => store.settings?.[`mods:${sid}`] || { swaps: {}, added: [], extra: {}, different: false };
 export function customExercise(spec, sets, from = null) {
   return {
-    id: spec.id, exerciseId: spec.exerciseId, name: spec.name, kind: "strength", custom: true, logAs: spec.logAs || "reps",
+    id: spec.id, exerciseId: spec.exerciseId, name: spec.name, kind: "strength", custom: true, fields: fieldsOf(spec),
     sets, prescription: "", intensity: "", rest: "", loadUnit: "lb", unilateral: false, group: "",
     ...(from ? { swappedFor: from.name, swappedForId: from.exerciseId, swapRx: [from.prescription, from.intensity].filter(Boolean).join(" · ") } : { added: true }),
   };

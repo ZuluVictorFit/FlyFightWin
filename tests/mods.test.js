@@ -38,7 +38,8 @@ test("added exercise: own sets, no stand-in reps, extra sets, remove drops its l
   const add = s.exercises.at(-1);
   assert.deepEqual([add.added, add.sets, L.isTracked(st, "z", add), L.prescribedReps(add, 0)], [true, 2, true, null]);
   st = L.saveSet(st, prog, s, add, 0, { load: "50" }, null, "2026-11-20", fri);
-  assert.equal(st.records.find((r) => r.type === "set").reps, null); // never invent reps
+  assert.equal(st.records.filter((r) => r.type === "set").length, 0); // weight alone is not a set, and reps are never invented
+  st = L.saveSet(st, prog, s, add, 0, { load: "50", reps: "15" }, null, "2026-11-20", fri);
   st = L.setMods(st, fri.id, (m) => { m.extra["add-1"] = 1; });
   assert.equal(L.applyMods(st, fri).exercises.at(-1).sets, 3);
   st = L.setMods(L.dropSets(st, fri.id, "add-1"), fri.id, (m) => { m.added = []; });
@@ -73,4 +74,18 @@ test("optional work: Did it saves a no-number completion; numbers tick it; summa
   assert.deepEqual(sum.find((o) => /roller/i.test(o.name)), { name: roller.name.replace(/\s*\(optional\)/i, ""), done: 1, planned: 2 });
   st = L.markDone(st, prog, wed, roller, false);
   assert.equal(L.didIt(st, wed, roller), false);
+});
+
+test("custom fields: track only what you pick; time and RIR saved; reps, distance or time required", () => {
+  let st = L.setMods(empty(), fri.id, (m) => { m.swaps[clean.id] = { id: `sw-${clean.id}`, name: "Hanging leg raise", exerciseId: "hanging-leg-raise", fields: ["reps", "rir"] }; m.added.push({ id: "add-9", name: "Plank", exerciseId: "plank", fields: ["time"], sets: 1 }); });
+  const s = L.applyMods(st, fri);
+  const lr = s.exercises.find((e) => e.id === `sw-${clean.id}`), pl = s.exercises.at(-1);
+  assert.deepEqual([lr.fields, pl.fields], [["reps", "rir"], ["time"]]);
+  st = L.saveSet(st, prog, s, lr, 0, { reps: "12", rir: "2" }, null, "2026-11-20", fri);
+  st = L.saveSet(st, prog, s, pl, 0, { time: "1:30" }, null, "2026-11-20", fri);
+  st = L.saveSet(st, prog, s, lr, 1, { rir: "1" }, null, "2026-11-20", fri); // RIR alone is not a set
+  M.validateStore(st);
+  const recs = st.records.filter((r) => r.type === "set");
+  assert.deepEqual(recs.map((r) => [r.exerciseId, r.load, r.reps, r.rir, r.seconds]), [["hanging-leg-raise", null, 12, 2, null], ["plank", null, null, null, 90]]);
+  assert.deepEqual(L.fieldsOf({ logAs: "dist" }), ["load", "distance", "rpe"]); // older swaps keep working
 });

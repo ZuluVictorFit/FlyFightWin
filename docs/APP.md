@@ -34,10 +34,11 @@
 ## Swap, add, different workout
 - Log-side only: stored per session in `settings["mods:<sessionId>"]` (swaps, added, extra sets, different flag). The program files are never changed, and the session record keeps the planned snapshot.
 - Swap: replaces one exercise for that session with a named lift (`sw-<id>`); Undo restores the planned lift and keeps any logged swap sets in history.
-- + Add exercise: appended after the workout (`add-<id>`), weight × reps or weight × distance; Remove marks its sets skipped.
+- + Add exercise: appended after the workout (`add-<id>`); Remove marks its sets skipped.
+- Swaps and adds track only the fields picked (Weight, Reps, RPE, RIR, Distance, Time; default Weight, Reps, RPE). A set needs reps, distance or time to count. Older specs with `logAs` map to fields. Unweighted custom work charts best reps, distance or time.
 - Did a different workout: the planned work folds into a "Planned workout · keep N of M" list with a switch per exercise. Kept items become normal cards (loggable, swappable); items with logged sets always stay kept.
 - Custom lifts are tracked by default (Settings > Your added exercises to turn off), never get stand-in reps, and chart under "Your added exercises". Program lift cards list the dates they were swapped out.
 - Browser check: `node tests/mods-browser.js <backup.json>` (asserts no existing log changes).
 - Optional work (name contains "(optional)"): a "Did it" check saves a completion record with no numbers (`completed: true`, the one allowed exception to "a done set needs reps, time or distance"). Entering numbers ticks and locks it. Untracked optional work (bodyweight) gets an optional Reps box. Progress shows an "Optional work" card: done of planned sessions so far. Prescribed work keeps "programmed means done".
 - Weight carry-over on main lifts: the top set never carries; a back-off weight carries into later back-offs.
-- Workout card "Last:" line: heaviest set of the most recent earlier session by program day (not entry date). Adds "Ready to add weight" (same rule as Progress, via `liftCue` in `src/progress.js`) on tracked accessory and dumbbell lifts; no suggested load.
+- Workout card "Last:" line: the final set logged in the most recent earlier session by program day (not entry date). Adds "Ready to add weight" (same rule as Progress, via `liftCue` in `src/progress.js`) on tracked accessory and dumbbell lifts; no suggested load.
