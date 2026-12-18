@@ -82,3 +82,8 @@ details.planned{border:1px solid var(--line);border-radius:12px;padding:6px 12px
 .fchk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:4px 0 6px}
 .fchk label{display:flex;align-items:center;gap:6px;font-size:.9rem;min-height:36px}
 .fchk input{width:20px;height:20px;min-height:0;accent-color:var(--gold)}
+.dstat{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:.85rem;color:var(--muted)}
+.dstat select{width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:.85rem;border-radius:99px;background:transparent;border:1px solid var(--line);color:var(--muted)}
+.dstat.on.partial select{color:var(--gold);border-color:var(--gold)}
+.dstat.on.skipped select{color:#D35A69;border-color:#D35A69}
+.skipnote{color:var(--muted);font-size:.9rem;margin:6px 0}

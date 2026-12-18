@@ -108,6 +108,18 @@ assert.equal(await p.locator('section:has(h3:text-matches("roller", "i")) [data-
 await p.locator('section:has(h3:text-matches("roller", "i")) [data-set="0"] [data-f=reps]').fill("");
 await p.waitForTimeout(700);
 assert.equal(await p.locator('section:has(h3:text-matches("roller", "i")) [data-did]').isChecked(), false);
+// day status: skip a day, it folds away and is counted; back to done as planned
+await p.click('[data-day="Tuesday"]');
+await p.selectOption("#daystatus", "skipped");
+assert.match(await p.textContent(".skipnote"), /Skipped/);
+assert.equal(await p.locator("#different").count(), 0);
+await p.reload(); await p.waitForSelector("h1");
+assert.equal(await p.locator("#daystatus").inputValue(), "skipped");
+await p.click('[data-tab="Progress"]'); await p.click('[data-prange="all"]');
+assert.match(await p.textContent("#app"), /Training days[\s\S]*Skipped[\s\S]*W6 Tue/);
+await p.click('[data-tab="Today"]');
+await p.selectOption("#daystatus", "");
+assert.equal(await p.locator(".skipnote").count(), 0);
 // every log that existed before is untouched
 const logAfter = await p.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.status === "done").map((r) => r.id + JSON.stringify([r.load, r.reps, r.rpe, r.distance, r.seconds])).sort());
 const lost = logBefore.filter((x) => !logAfter.includes(x));

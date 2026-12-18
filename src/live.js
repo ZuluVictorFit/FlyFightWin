@@ -286,8 +286,8 @@ export function customExercise(spec, sets, from = null) {
 }
 export function applyMods(store, s) {
   const m = modsOf(store, s.id);
-  if (!Object.keys(m.swaps || {}).length && !(m.added || []).length && !m.different) return s;
-  const out = { ...s, different: Boolean(m.different), include: m.include || [] };
+  if (!Object.keys(m.swaps || {}).length && !(m.added || []).length && !m.different && !m.status) return s;
+  const out = { ...s, different: Boolean(m.different), include: m.include || [], status: m.status || "" };
   out.exercises = s.exercises.map((e) => {
     const sw = m.swaps?.[e.id];
     return sw ? customExercise(sw, (sw.sets || e.sets) + (m.extra?.[sw.id] || 0), e) : e;
@@ -316,3 +316,8 @@ export function exerciseNames(store, blocks) {
   for (const b of blocks) for (const s of b.program?.sessions || []) for (const e of s.exercises) if (!e.warmup && e.kind !== "run") names.set(e.name.toLowerCase(), e.name);
   return [...names.values()].sort();
 }
+
+// Day status for review: "" = done as planned (the default; programmed means done), "partial", or "skipped".
+export const DAY_STATUS = [["", "Done as planned"], ["partial", "Partly done"], ["skipped", "Skipped"]];
+export const dayStatus = (store, sid) => modsOf(store, sid).status || "";
+export const isWorkDay = (s) => !s.restDay && s.exercises.some((e) => !e.warmup);

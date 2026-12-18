@@ -169,7 +169,9 @@ function renderToday() {
   const work = firstWork < 0 ? [] : plan.slice(firstWork, lastWork + 1); // keeps in-session ramp-ups in their programmed spot
   const workHtml = work.map((e) => (e.warmup ? rampHtml(e) : exerciseHtml(s, e))).join("");
   const n = work.filter((e) => !e.warmup).length;
-  const toggle = `<div class="row tog"><span>Did a different workout</span>${sw('id="different"', s.different)}</div>`;
+  const status = s.status || "";
+  const statusRow = L.isWorkDay(s) ? `<div class="dstat${status ? ` on ${status}` : ""}"><label for="daystatus">Day</label><select id="daystatus">${L.DAY_STATUS.map(([k, l]) => `<option value="${k}"${k === status ? " selected" : ""}>${l}</option>`).join("")}</select></div>` : "";
+  const toggle = status === "skipped" ? "" : `<div class="row tog"><span>Did a different workout</span>${sw('id="different"', s.different)}</div>`;
   const addBlock = `${added.map((e) => exerciseHtml(s, e)).join("")}${st.form?.type === "add" ? formHtml("add") : `<p><button class="btn" style="width:100%" data-act="add-open">+ Add exercise</button></p>`}`;
   const list = (title, xs) => xs.length ? `<details open><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
   const empty = !store.records.length
@@ -178,11 +180,14 @@ function renderToday() {
   return `<div class="top"><div class="wk"><button data-wk="-1" aria-label="Previous week" ${s.week <= 1 ? "disabled" : ""}>‹</button><span>Week ${s.week}</span><button data-wk="1" aria-label="Next week" ${s.week >= program.weeks ? "disabled" : ""}>›</button></div><div class="right"><button class="icon" data-act="update" aria-label="Update app" title="Update app"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button class="who" data-act="who">${NAMES[st.athlete]}</button></div></div>
   <div class="days">${dayBtns}</div><p class="date">${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${blocks.length > 1 ? ` · ${esc(block.title)}` : ""}</p><h1>${esc(s.title)}</h1>${empty}
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
-  ${toggle}
+  ${statusRow}
+  ${status === "skipped"
+    ? `<p class="skipnote">Skipped. Nothing on this day counts as done.</p><details class="planned"><summary>Planned workout</summary>${list("Warm-up", warm)}${workHtml}${added.map((e) => exerciseHtml(s, e)).join("")}${list("Cool-down", cool)}</details>`
+    : `${toggle}
   ${list("Warm-up", warm)}
   ${s.different ? differentHtml(s, work) : workHtml}
   ${addBlock}
-  ${list("Cool-down", cool)}`;
+  ${list("Cool-down", cool)}`}`;
 }
 let pcards = [];
 function renderProgress() {
@@ -193,7 +198,9 @@ function renderProgress() {
   const body = pcards.length ? pcards.map((c, i) => (i === fa ? `<h2 style="margin:20px 0 10px">Your added exercises</h2>` : "") + P.cardHtml(c, blocks)).join("") : `<p class="muted">Nothing logged in this range. Tracked lifts and runs appear here.</p>`;
   const opt = P.optionalSummary(store, blocks, st.athlete, range, block.id);
   const optHtml = opt.length ? `<div class="pcard"><h3>Optional work</h3>${opt.map((o) => `<div class="row"><span>${esc(o.name)}</span><span class="muted">${o.done} of ${o.planned} sessions</span></div>`).join("")}</div>` : "";
-  return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${body}${optHtml}`;
+  const days = P.trainingDays(store, blocks, st.athlete, range, block.id);
+  const daysHtml = days.total ? `<div class="pcard"><h3>Training days</h3><div class="pst"><div>As planned<b class="g">${days.done}</b></div><div>Different workout<b>${days.different}</b></div><div>Partly done<b>${days.partial}</b></div><div>Skipped<b>${days.skipped}</b></div></div>${days.skippedList.length ? `<p class="hint">Skipped: ${days.skippedList.map(esc).join(", ")}</p>` : ""}</div>` : "";
+  return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${daysHtml}${body}${optHtml}`;
 }
 function sw(attrs, on) {
   return `<input class="sw" type="checkbox" role="switch" ${attrs} ${on ? "checked" : ""}>`;
@@ -412,6 +419,12 @@ function wire() {
       const id = t.dataset.include, on = t.checked, sid = baseSession().id;
       st.plannedOpen = sid; // keep the list open while picking
       try { commit(L.setMods(store, sid, (m) => { m.include = on ? [...new Set([...m.include, id])] : m.include.filter((x) => x !== id); })); render(); } catch (err) { notify(err.message); }
+      return;
+    }
+    if (t.id === "daystatus") {
+      flush();
+      const sid = baseSession().id;
+      try { commit(L.setMods(store, sid, (m) => { m.status = t.value; })); render(); } catch (err) { notify(err.message); }
       return;
     }
     if (t.id === "different") {
