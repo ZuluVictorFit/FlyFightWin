@@ -336,7 +336,7 @@ export function optionalSummary(store, blocks, athlete, range, blockId, today = 
 // Training days so far in range: programmed means done unless marked otherwise.
 export function trainingDays(store, blocks, athlete, range, blockId, today = L.today()) {
   const planned = L.plannedDates(store, blocks), keep = inRange(range, blockId, today);
-  const out = { total: 0, done: 0, different: 0, partial: 0, skipped: 0, skippedList: [] };
+  const out = { total: 0, done: 0, different: 0, skipped: 0, skippedList: [] };
   for (const b of blocks) for (const s of b.program?.sessions || []) {
     if (s.athlete !== athlete || !L.isWorkDay(s)) continue;
     const d = planned(s.id, ""), m = L.modsOf(store, s.id);
@@ -344,7 +344,6 @@ export function trainingDays(store, blocks, athlete, range, blockId, today = L.t
     if (!d || (d > today && !m.status) || !keep({ sessionId: s.id, date: d })) continue;
     out.total++;
     if (m.status === "skipped") { out.skipped++; out.skippedList.push(`${shortDate(d)} (W${s.week} ${s.day.slice(0, 3)})`); }
-    else if (m.status === "partial") out.partial++;
     else if (m.different) out.different++;
     else out.done++;
   }

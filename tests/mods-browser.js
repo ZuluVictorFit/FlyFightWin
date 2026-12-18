@@ -111,12 +111,12 @@ assert.equal(await p.locator('section:has(h3:text-matches("roller", "i")) [data-
 // day status: skip a day, it folds away and is counted; back to done as planned
 await p.click('[data-day="Tuesday"]');
 await p.selectOption("#daystatus", "skipped");
-assert.match(await p.textContent(".skipnote"), /Skipped/);
+assert.match(await p.textContent(".skipnote"), /Not done/);
 assert.equal(await p.locator("#different").count(), 0);
 await p.reload(); await p.waitForSelector("h1");
 assert.equal(await p.locator("#daystatus").inputValue(), "skipped");
 await p.click('[data-tab="Progress"]'); await p.click('[data-prange="all"]');
-assert.match(await p.textContent("#app"), /Training days[\s\S]*Skipped[\s\S]*W6 Tue/);
+assert.match(await p.textContent("#app"), /Training days[\s\S]*Not done[\s\S]*W6 Tue/);
 await p.click('[data-tab="Today"]');
 await p.selectOption("#daystatus", "");
 assert.equal(await p.locator(".skipnote").count(), 0);

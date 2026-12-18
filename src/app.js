@@ -182,7 +182,7 @@ function renderToday() {
   ${s.restDay ? `<p class="muted">Rest day.</p>` : ""}
   ${statusRow}
   ${status === "skipped"
-    ? `<p class="skipnote">Skipped. Nothing on this day counts as done.</p><details class="planned"><summary>Planned workout</summary>${list("Warm-up", warm)}${workHtml}${added.map((e) => exerciseHtml(s, e)).join("")}${list("Cool-down", cool)}</details>`
+    ? `<p class="skipnote">Not done. Nothing on this day counts.</p><details class="planned"><summary>Planned workout</summary>${list("Warm-up", warm)}${workHtml}${added.map((e) => exerciseHtml(s, e)).join("")}${list("Cool-down", cool)}</details>`
     : `${toggle}
   ${list("Warm-up", warm)}
   ${s.different ? differentHtml(s, work) : workHtml}
@@ -199,7 +199,7 @@ function renderProgress() {
   const opt = P.optionalSummary(store, blocks, st.athlete, range, block.id);
   const optHtml = opt.length ? `<div class="pcard"><h3>Optional work</h3>${opt.map((o) => `<div class="row"><span>${esc(o.name)}</span><span class="muted">${o.done} of ${o.planned} sessions</span></div>`).join("")}</div>` : "";
   const days = P.trainingDays(store, blocks, st.athlete, range, block.id);
-  const daysHtml = days.total ? `<div class="pcard"><h3>Training days</h3><div class="pst"><div>As planned<b class="g">${days.done}</b></div><div>Different workout<b>${days.different}</b></div><div>Partly done<b>${days.partial}</b></div><div>Skipped<b>${days.skipped}</b></div></div>${days.skippedList.length ? `<p class="hint">Skipped: ${days.skippedList.map(esc).join(", ")}</p>` : ""}</div>` : "";
+  const daysHtml = days.total ? `<div class="pcard"><h3>Training days</h3><div class="pst"><div>As planned<b class="g">${days.done}</b></div><div>Different workout<b>${days.different}</b></div><div>Not done<b>${days.skipped}</b></div></div>${days.skippedList.length ? `<p class="hint">Not done: ${days.skippedList.map(esc).join(", ")}</p>` : ""}</div>` : "";
   return `<p class="eyebrow">History</p><h1>Progress</h1><div class="pseg">${seg}</div>${daysHtml}${body}${optHtml}`;
 }
 function sw(attrs, on) {

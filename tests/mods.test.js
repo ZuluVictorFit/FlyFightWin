@@ -89,16 +89,16 @@ test("custom fields: track only what you pick; time and RIR saved; reps, distanc
   assert.deepEqual(recs.map((r) => [r.exerciseId, r.load, r.reps, r.rir, r.seconds]), [["hanging-leg-raise", null, 12, 2, null], ["plank", null, null, null, 90]]);
   assert.deepEqual(L.fieldsOf({ logAs: "dist" }), ["load", "distance", "rpe"]); // older swaps keep working
 });
-test("day status: done as planned by default; partial and skipped are stored per session and counted", async () => {
+test("day status: done by default; not done is stored per session and counted", async () => {
   const { trainingDays, optionalSummary } = await import("../src/progress.js");
   const wed = prog.sessions.find((s) => s.athlete === "z" && s.week === 1 && s.day === "Wednesday");
   assert.equal(L.dayStatus(empty(), fri.id), "");
   let st = L.setMods(empty(), fri.id, (m) => { m.status = "skipped"; });
-  st = L.setMods(st, wed.id, (m) => { m.status = "partial"; });
   M.validateStore(st);
   assert.equal(L.applyMods(st, fri).status, "skipped");
   const d = trainingDays(st, blocks, "z", "all", "x", "2026-11-22");
-  assert.deepEqual([d.total, d.skipped, d.partial, d.done], [6, 1, 1, 4]); // W1: Mon-Sat training, Sun rest
+  assert.deepEqual([d.total, d.skipped, d.done], [6, 1, 5]); // W1: Mon-Sat training, Sun rest
+  assert.deepEqual(L.DAY_STATUS.map((x) => x[1]), ["Done", "Not done"]);
   assert.match(d.skippedList[0], /W1 Fri/);
   // optional work on a skipped day does not count against you
   const opt = optionalSummary(L.setMods(empty(), wed.id, (m) => { m.status = "skipped"; }), blocks, "z", "all", "x", "2026-11-22");

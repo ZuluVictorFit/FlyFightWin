@@ -317,7 +317,7 @@ export function exerciseNames(store, blocks) {
   return [...names.values()].sort();
 }
 
-// Day status for review: "" = done as planned (the default; programmed means done), "partial", or "skipped".
-export const DAY_STATUS = [["", "Done as planned"], ["partial", "Partly done"], ["skipped", "Skipped"]];
+// Day status for review: "" = done (the default; programmed means done) or "skipped" (not done).
+export const DAY_STATUS = [["", "Done"], ["skipped", "Not done"]];
 export const dayStatus = (store, sid) => modsOf(store, sid).status || "";
 export const isWorkDay = (s) => !s.restDay && s.exercises.some((e) => !e.warmup);
