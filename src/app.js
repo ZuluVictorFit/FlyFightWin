@@ -289,9 +289,12 @@ function refreshDerived() {
     if (pin && document.activeElement !== pin) pin.value = pace ? C.clock(pace) : "";
   });
 }
-function saveRow(row) {
+// typing: a save triggered mid-entry. A heart rate below 20 is a number still being typed ("1" of "146"),
+// so wait for more digits instead of rejecting it; leaving the box saves and flags a real mistake.
+function saveRow(row, typing = false) {
   const s = session(), e = s.exercises.find((x) => x.id === row.dataset.ex);
   const v = readRow(row);
+  if (typing && v.hr !== undefined && v.hr !== "" && Number(v.hr) < 20) return;
   if (e.kind === "run") {
     const k = row.dataset.kind;
     const plan = L.runPlan(e, Number(row.dataset.set));
@@ -309,7 +312,7 @@ function saveRow(row) {
 }
 function schedule(row) {
   clearTimeout(timers.get(row));
-  timers.set(row, setTimeout(() => { timers.delete(row); saveRow(row); }, 350));
+  timers.set(row, setTimeout(() => { timers.delete(row); saveRow(row, true); }, 350));
 }
 // A weight typed on one set follows into later sets that are empty or still hold the old weight.
 function carryLoad(row, input) {
@@ -391,6 +394,10 @@ function wire() {
     if (ev.target.dataset.f === "load") carryLoad(row, ev.target);
     refreshDerived();
     schedule(row);
+  });
+  app.addEventListener("focusout", (ev) => {
+    const row = ev.target.closest?.("[data-set]");
+    if (row && ev.target.dataset.f === "hr") { clearTimeout(timers.get(row)); timers.delete(row); saveRow(row); }
   });
   app.addEventListener("change", (ev) => {
     const t = ev.target;

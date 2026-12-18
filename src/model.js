@@ -251,6 +251,7 @@ export function validateSet(r) {
     r.status === "skipped" ||
       (r.completed === true && ["load", "reps", "seconds", "distance", "rpe"].every((k) => r[k] == null)) || // optional work "Did it", no numbers
       r.reps > 0 ||
+      (r.unit === "running" && r.averageHr >= 20) || // a run rep with heart rate only (time or distance may follow)
       r.seconds > 0 ||
       r.distance > 0 ||
       (r.runMetricsVersion === 1 && r.averagePaceSecondsPerMile > 0),
