@@ -227,8 +227,7 @@ function renderSettings() {
   <h2 style="margin-top:20px">App</h2><p><button class="btn" data-act="update">Update app</button></p><p class="hint" id="appver"></p><p class="hint">Fetches the latest version. Your logs and settings are not touched.</p>
   <h2 style="margin-top:20px">Backup</h2><p class="hint">Your data lives on this phone. Export now and then.</p>
   <p><button class="btn solid" data-act="export">Export backup</button></p>
-  <p><label class="btn" style="display:inline-block;border-radius:10px;padding:12px 16px">Restore from file<input id="restore2" type="file" accept="application/json,.json" hidden></label></p>
-  <p style="margin-top:20px"><a href="legacy.html">Old version</a> · <a href="kitchen.html">Nutrition</a></p>`;
+  <p><label class="btn" style="display:inline-block;border-radius:10px;padding:12px 16px">Restore from file<input id="restore2" type="file" accept="application/json,.json" hidden></label></p>`;
 }
 // Re-download every cached file past the browser cache, then drop the service worker and Cache Storage and reload.
 // Never touches localStorage (logs, settings, drafts).

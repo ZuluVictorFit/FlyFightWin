@@ -24,7 +24,7 @@ npm run test:browser
 - `src/running.js`: strict pace/elapsed-time parsing and presentation for [Watch interval logging](docs/RUNNING_LOGGING.md); no VDOT or performance inference.
 - `src/drafts.js`: forward-only field propagation, draft autosave/Undo and atomic Finish Workout. Drafts stay separate from finalized records. See [compact logging](docs/COMPACT_LOGGING.md).
 - `src/app.js`: native browser module rendering Today, Plan, Progress and History. No runtime dependencies, external fonts, analytics or network data transmission.
-- `legacy.html` and existing `athletic-lifts.js`: original 28-week archive; old local records remain readable without writes to the legacy keys. `kitchen.html`: preserved nutrition content, recolored.
+- Old phone data (`blueline.log.v2`, `blueline3`) is never changed; `src/model.js` imports it read-only into the current log. The old 28-week page and the nutrition page were retired (offline copy kept by the coach).
 
 Data is stored in `flyfightwin.log.v3`. It remains local to the current browser. Static hosting does not provide phone synchronization. Original private fixtures are never bundled. Private baseline imports are optional; missing performance evidence produces an RPE-guided ramp, not invented loads.
 

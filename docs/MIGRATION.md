@@ -15,7 +15,7 @@ Do these steps after the reviewed version is eventually released at the same Git
 
 - **Undo last import / restore** swaps the current store with the latest browser checkpoint, first exporting the current store and retaining it as the next checkpoint. Save the download. This checkpoint is one level; older full exports provide longer-term recovery.
 - Set edits retain prior versions in the full backup. Import an older v3 export to review conflicting versions without silently overwriting current values.
-- The original `blueline.log.v2` and `blueline3` remain untouched. `legacy.html` displays the original 28-week program and original browser history through a read-only storage adapter. Changes made inside that archive are temporary. Imported legacy records are also visible in the new History screen.
+- The original `blueline.log.v2` and `blueline3` remain untouched, and the import code still reads them read-only. The old 28-week archive page (`legacy.html`) was retired; imported legacy records are still in the current log.
 - To return completely to the old application after a code rollback, use the original keys or original phone export. New v3 sets cannot be represented fully in the old v2 format; retain the v3 backup for later restoration.
 - Browser storage is not a durable backup. Export regularly, especially before clearing Safari data, changing phones, changing browsers, or changing the Pages origin. Storage errors stop saving and display an error; a failed save is not success.
 - Avoid editing simultaneously in multiple tabs. The app detects stale writes and asks you to reload while retaining the visible inputs. Record those inputs before reloading. Close unused tabs before imports.
