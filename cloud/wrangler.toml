@@ -13,4 +13,4 @@ enabled = false
 [[d1_databases]]
 binding = "DB"
 database_name = "flyfightwin"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "4c66fb1c-76ae-4e2b-bb68-ea8b164366b6"

@@ -4,7 +4,7 @@
 import * as M from "./model.js";
 
 export const SYNC_KEY = "flyfightwin.sync";
-export const API = "https://flyfightwin-sync.example.workers.dev";
+export const API = "https://flyfightwin-sync.flyfightwin.workers.dev";
 const BATCH = { items: 40, bytes: 90000, max: 200000 };
 
 export const cleanCode = (v) => String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");

@@ -18,7 +18,7 @@ const [zack, hannah] = process.argv.slice(2).map((f) => M.validateStore(M.safePa
 const PORT = 8191, CLOUD = 8192, code = () => randomBytes(20).toString("hex").toUpperCase(), pairCode = code(), readCode = code();
 const sha = (s) => createHash("sha256").update(s).digest("hex"), pass = (m) => console.log("PASS", m);
 const origin = `http://127.0.0.1:${PORT}`, api = `http://127.0.0.1:${CLOUD}`;
-const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }, cwd = path.join(root, "cloud");
+const env = { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", CLOUDFLARE_CF_FETCH_ENABLED: "false", NODE_OPTIONS: "--dns-result-order=ipv4first", CI: "1" }, cwd = path.join(root, "cloud");
 const TYPES = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const site = http.createServer((q, r) => {
   const f = path.join(root, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
@@ -32,7 +32,7 @@ try {
   assert.equal(init.status, 0, init.stderr);
   dev = spawn(process.execPath, [wrangler, "dev", "--local", "--ip", "127.0.0.1", "--port", CLOUD, "--persist-to", tmp, "--var", `ALLOWED_ORIGIN:${origin}`, "--var", `PAIR_HASH:${sha(pairCode)}`, "--var", `READ_HASH:${sha(readCode)}`], { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
   let devLog = ""; for (const s of [dev.stdout, dev.stderr]) s.on("data", (d) => (devLog += d));
-  for (let i = 0; ; i++) { if (await fetch(api).then(() => true, () => false)) break; if (i > 100) throw Error(devLog); await new Promise((r) => setTimeout(r, 200)); }
+  for (let i = 0; ; i++) { if (await fetch(api).then(() => true, () => false)) break; if (i > 200) throw Error(`local cloud did not start\n${devLog}`); await new Promise((r) => setTimeout(r, 200)); }
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
   const errors = [], hits = [];
   async function phone(person, store) {
