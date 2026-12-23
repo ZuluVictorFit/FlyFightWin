@@ -119,3 +119,14 @@ test("unweighted swapped/added work charts best reps; Last shows the final set e
   const cue = liftCue(store([set("w5-monday-z", "barbell-z-press", 0, 155, 4, 8, "x"), set("w5-monday-z", "barbell-z-press", 1, 135, 5, null, "x")]), blocks, "z", zp, "athletic-strength-8:w6-monday-z");
   assert.deepEqual([cue.last.load, cue.last.reps], [135, 5]);
 });
+test("swapped and added lifts show the last logged set too, weighted or not", async () => {
+  const { liftCue } = await import("../src/progress.js");
+  const cust = (sid, ex, slot, load, reps, extra = {}) => ({ ...set(sid, ex, slot, load, reps, null, "x"), custom: "swap", ...extra });
+  const bbsu = { exerciseId: "barbell-box-step-up", custom: true, swappedFor: "Dumbbell box step-up" };
+  const recs = [cust("w5-wednesday-z", "barbell-box-step-up", 0, 95, 6), cust("w5-wednesday-z", "barbell-box-step-up", 1, 145, 6), cust("w5-wednesday-z", "barbell-box-step-up", 2, 145, 6)];
+  const c = liftCue(store(recs), blocks, "z", bbsu, "athletic-strength-8:w6-wednesday-z");
+  assert.deepEqual([c.last.load, c.last.reps, c.ready], [145, 6, false]);
+  const legs = { exerciseId: "hanging-leg-raise", custom: true };
+  const lr = liftCue(store([cust("w5-monday-z", "hanging-leg-raise", 0, null, 15), cust("w5-monday-z", "hanging-leg-raise", 1, null, 18)]), blocks, "z", legs, "athletic-strength-8:w6-monday-z");
+  assert.equal(lr.last.reps, 18);
+});

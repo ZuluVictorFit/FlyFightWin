@@ -102,13 +102,15 @@ export function liftCue(store, blocks, athlete, e, currentSid) {
   for (const b of blocks) for (const s of b.program?.sessions || []) if (s.athlete === athlete) sessions.set(s.id, s);
   const bySession = new Map();
   for (const r of store.records) {
-    if (r.type !== "set" || r.athlete !== athlete || r.status !== "done" || r.exerciseId !== e.exerciseId || !(r.load > 0) || r.sessionId === currentSid) continue;
+    // swapped/added lifts may be tracked without weight (reps, distance or time only)
+    const counts = r.load > 0 || (e.custom && (r.reps > 0 || r.distance > 0 || r.seconds > 0));
+    if (r.type !== "set" || r.athlete !== athlete || r.status !== "done" || r.exerciseId !== e.exerciseId || !counts || r.sessionId === currentSid) continue;
     if (here && planned(r.sessionId, r.date || "") > here) continue;
     if (!bySession.has(r.sessionId)) bySession.set(r.sessionId, []);
     bySession.get(r.sessionId).push(r);
   }
   const pts = [...bySession.entries()].map(([sid, rs]) => {
-    const h = [...rs].sort((a, b) => b.load - a.load || (b.reps ?? 0) - (a.reps ?? 0))[0];
+    const h = [...rs].sort((a, b) => (b.load ?? 0) - (a.load ?? 0) || (b.reps ?? 0) - (a.reps ?? 0))[0];
     return { sid, date: planned(sid, h.date || ""), w: h.load, h };
   }).sort((a, b) => a.date.localeCompare(b.date));
   if (!pts.length) return null;

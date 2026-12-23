@@ -82,6 +82,10 @@ function lastTop(e, s) {
   const c = P.liftCue(store, blocks, st.athlete, e, s.id);
   if (!c) return "";
   const r = c.last;
+  if (e.custom) {
+    const parts = [r.load > 0 ? `${r.load}${r.reps ? ` × ${r.reps}` : " lb"}` : r.reps ? `${r.reps} reps` : "", r.distance ? `${r.distance} yd` : "", r.seconds ? L.toClock(r.seconds) : "", r.rpe != null ? `@ ${r.rpe}` : "", r.rir != null ? `${r.rir} RIR` : ""].filter(Boolean);
+    return `Last: ${parts.join(" ")}`;
+  }
   return `Last: ${r.load} × ${r.reps ?? ""}${r.rpe ? ` @ ${r.rpe}` : ""}${c.ready ? ' · <b class="cue">Ready to add weight</b>' : ""}`;
 }
 function runKind(e, i = 0) {
@@ -148,7 +152,8 @@ function exerciseHtml(s, e) {
       const cells = e.fields.map((f) => `<label class="f">${F[f][0]}<input inputmode="${F[f][1]}" data-f="${f}" value="${esc(v[f] ?? "")}"${f === "time" ? ' placeholder="m:ss"' : ""}></label>`).join("");
       rows.push(`<div class="sets" style="grid-template-columns:2.2em repeat(${cols},1fr)" data-ex="${esc(e.id)}" data-set="${i}"><span class="n">${i + 1}</span>${cells}</div>`);
     }
-    body = `${rows.join("")}<button class="linkbtn" data-act="add-set" data-id="${esc(e.id)}">+ Add set</button>`;
+    const last = lastTop(e, s);
+    body = `${rows.join("")}<button class="linkbtn" data-act="add-set" data-id="${esc(e.id)}">+ Add set</button>${last ? `<p class="last">${last}</p>` : ""}`;
   } else if (tracked) {
     const unit = e.loadUnit === "lb per hand" ? "lb/hand" : e.loadUnit === "lb added / assistance" ? "lb +/−" : "lb";
     const rows = [];
