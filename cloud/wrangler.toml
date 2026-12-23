@@ -1,0 +1,16 @@
+name = "flyfightwin-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGIN = "https://zuluvictorfit.github.io"
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flyfightwin"
+database_id = "00000000-0000-0000-0000-000000000000"

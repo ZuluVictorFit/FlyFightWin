@@ -4,6 +4,7 @@ import * as L from "./live.js";
 import { effectiveSession } from "./program.js";
 import { targetLine } from "./targets.js";
 import * as P from "./progress.js";
+import { createSync } from "./sync.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) =>
@@ -35,9 +36,39 @@ function jumpToToday(b) {
   const active = L.activeBlock(store, blocks).id === b.id;
   Object.assign(st, active ? L.todaySlot(store, b, program.weeks) : { week: 1, day: "Monday" });
 }
-function commit(next) {
+function commit(next, from = "edit") {
+  const before = store;
   expected = M.persist(localStorage, next, expected);
   store = next;
+  if (from !== "sync") sync.note(before, next, from === "restore");
+}
+// Someone is mid-entry: a box has focus, a save is due, or the swap/add form is open.
+const typing = () => timers.size > 0 || Boolean($("#fname")) || Boolean(document.activeElement?.matches("input:not([type=checkbox]):not([type=file]),select,textarea"));
+const sync = createSync({
+  storage: localStorage, fetch: (...a) => fetch(...a), locks: navigator.locks,
+  store: () => store, current: () => localStorage.getItem(M.KEY) === expected, busy: typing,
+  apply: (next) => { commit(next, "sync"); render(); }, changed: showSync, hidden: () => document.visibilityState === "hidden",
+});
+function syncHtml() {
+  const s = sync.view(), who = s?.person || st.athlete;
+  return `<h2 style="margin-top:20px">Sync</h2><label class="f">Whose phone is this<select id="syncwho"><option value="z" ${who === "z" ? "selected" : ""}>Zack</option><option value="h" ${who === "h" ? "selected" : ""}>Hannah</option></select></label>
+  ${s ? `<p class="muted" id="syncstat"></p>` : ""}${s && s.error !== "code" && !st.newcode ? `<button class="linkbtn" data-act="sync-code">Change code</button>` : `<label class="f" style="margin-top:8px">Pairing code<input id="synccode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="err" id="syncerr"></p><p><button class="btn" data-act="sync-pair">Turn on sync</button></p>`}`;
+}
+function showSync() {
+  const el = document.getElementById("syncstat"), s = sync.view();
+  if (!el || !s) return;
+  const t = new Date(s.last), day = t.toDateString() === new Date().toDateString() ? "" : `${t.toLocaleDateString(undefined, { month: "short", day: "numeric" })}, `;
+  el.textContent = s.error === "code" ? "This code no longer works. Paste the new one." : s.error || !navigator.onLine ? "Waiting for connection" : s.last ? `Synced ${day}${t.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : "Syncing…";
+}
+async function pairPhone(b) {
+  const input = $("#synccode"), who = $("#syncwho").value;
+  b.disabled = true;
+  try {
+    input.blur();
+    await sync.pair(input.value, who);
+    st.athlete = who; st.newcode = false;
+    render();
+  } catch (err) { b.disabled = false; $("#syncerr").textContent = err.message; }
 }
 function plannedSession() {
   return program.sessions.find((s) => s.week === st.week && s.day === st.day && s.athlete === st.athlete);
@@ -242,6 +273,7 @@ function renderSettings() {
   <h2 style="margin-top:20px">Pacing</h2><p class="muted">VDOT ${ref.value ? ref.value.toFixed(1) : "none"}</p><p class="hint">${esc(ref.source)}</p>${low}
   <h2 style="margin-top:20px">Blocks</h2>${blocks.map((b) => `<div class="row"><button class="go" data-block="${esc(b.id)}">${esc(b.title)}${b.id === block.id ? " (open)" : ""}<small>${esc(b.program.sessions.find((x) => x.athlete === a && x.week === 1)?.title ? "8 weeks" : "")} · starts ${esc(L.startDate(store, b))}</small></button><input type="date" data-start="${esc(b.id)}" value="${esc(L.startDate(store, b))}" style="width:auto" aria-label="${esc(b.title)} start date"></div>`).join("")}<p class="hint">Week 1 Monday of each block. Past blocks stay here with everything you logged.</p>
   <h2 style="margin-top:20px">App</h2><p><button class="btn" data-act="update">Update app</button></p><p class="hint" id="appver"></p><p class="hint">Fetches the latest version. Your logs and settings are not touched.</p>
+  ${syncHtml()}
   <h2 style="margin-top:20px">Backup</h2><p class="hint">Your data lives on this phone. Export now and then.</p>
   <p><button class="btn solid" data-act="export">Export backup</button></p>
   <p><label class="btn" style="display:inline-block;border-radius:10px;padding:12px 16px">Restore from file<input id="restore2" type="file" accept="application/json,.json" hidden></label></p>`;
@@ -271,7 +303,7 @@ function render() {
   $("#tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" ${t === st.tab ? 'aria-current="true"' : ""}>${t}</button>`).join("");
   refreshDerived();
   remember();
-  if (st.tab === "Settings") showVersion();
+  if (st.tab === "Settings") { showVersion(); showSync(); }
 }
 function readRow(row) {
   const v = {};
@@ -403,7 +435,7 @@ async function restore(file) {
     if (file.size > 12e6) throw Error("File is over 12 MB.");
     const res = M.importData(store, M.safeParse(await file.text()));
     M.checkpoints(localStorage, store);
-    commit(L.promoteDrafts(res.data, program));
+    commit(L.promoteDrafts(res.data, program), "restore");
     render();
     notify(`Restored: ${res.added} records added, ${res.duplicates} already here${res.conflicts ? `, ${res.conflicts} conflicts kept for review` : ""}.`, 7000);
   } catch (err) {
@@ -428,6 +460,7 @@ function wire() {
   app.addEventListener("change", (ev) => {
     const t = ev.target;
     if (t.id === "restore1" || t.id === "restore2") return restore(t.files[0]);
+    if (t.id === "syncwho") { sync.setPerson(t.value); t.blur(); return; }
     if (t.id === "who") { flush(); st.athlete = t.value; render(); return; }
     if (t.dataset.did) {
       const s = session(), e = s.exercises.find((x) => x.id === t.dataset.did);
@@ -489,6 +522,8 @@ function wire() {
     else if (b.dataset.block) { jumpToToday(blocks.find((x) => x.id === b.dataset.block)); st.tab = "Today"; render(); window.scrollTo(0, 0); }
     else if (b.dataset.wk) { st.week = Math.min(8, Math.max(1, st.week + Number(b.dataset.wk))); render(); window.scrollTo(0, 0); }
     else if (b.dataset.act === "export") download(store, `flyfightwin-${st.athlete}-${L.today()}.json`);
+    else if (b.dataset.act === "sync-pair") pairPhone(b);
+    else if (b.dataset.act === "sync-code") { st.newcode = true; render(); }
     else if (b.dataset.act === "update") updateApp(b);
     else if (b.dataset.act === "who") { st.tab = "Settings"; render(); }
   });
@@ -498,7 +533,18 @@ function wire() {
     flush(); st.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
   });
   addEventListener("pagehide", flush);
-  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      flush();
+      if (sync.view()?.waiting) sync.run();
+    } else if (sync.view()) {
+      document.activeElement?.blur?.(); // back from the lock screen: nobody is typing yet
+      sync.run();
+    }
+  });
+  addEventListener("online", () => sync.run());
+  addEventListener("offline", showSync);
+  app.addEventListener("focusout", () => { if (sync.pending()) sync.soon(500); }); // changes that waited for typing to end
 }
 async function boot() {
   const meta = (await (await fetch("data/blocks.json", { cache: "no-store" })).json()).blocks;
@@ -517,8 +563,10 @@ async function boot() {
   else setBlock(keep.id);
   if (!saved.athlete && !localStorage.getItem(RESUME)) jumpToToday(active);
   if (!plannedSession()) Object.assign(st, { week: 1, day: "Monday" });
+  delete st.newcode;
   wire();
   render();
+  sync.run();
   try { await navigator.storage?.persist?.(); } catch {}
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

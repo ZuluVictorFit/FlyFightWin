@@ -4,3 +4,7 @@ private_data/
 *backup*.json
 *baselines*.json
 *.zip
+.wrangler/
+.dev.vars
+.DS_Store
+*-code.txt

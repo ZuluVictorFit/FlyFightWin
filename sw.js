@@ -1,7 +1,7 @@
 // Network-first so program and app updates arrive when online; cache keeps it working offline.
-const CACHE = "flyfightwin-v24";
+const CACHE = "flyfightwin-v25";
 const SHELL = [
-  "./", "index.html", "manifest.webmanifest", "src/app.css", "src/app.js", "src/live.js", "src/targets.js", "src/progress.js",
+  "./", "index.html", "manifest.webmanifest", "src/app.css", "src/app.js", "src/live.js", "src/targets.js", "src/progress.js", "src/sync.js",
   "src/model.js", "src/program.js", "src/calculations.js", "src/running.js", "src/rts.js",
   "data/program.json", "data/blocks.json", "data/block2.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
 ];
