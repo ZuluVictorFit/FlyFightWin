@@ -61,6 +61,17 @@ function runKind(e, i = 0) {
   if (multi && plan.timed) return "reps-time";
   return "run";
 }
+// Distance entry unit for run cards: the watch may report meters (track mode) or miles. Records keep the
+// card's native unit; the box shows and accepts the chosen unit, remembered per athlete and run type.
+const nativeUnit = (kk, pl) => (kk === "reps-time" ? (pl.timed <= 120 ? "m" : "mi") : pl.unit);
+const switchable = (kk) => kk === "reps-time" || kk === "run";
+const entryUnit = (e, kk, pl) => (switchable(kk) ? store.settings[`dunit:${st.athlete}:${e.exerciseId}`] || nativeUnit(kk, pl) : nativeUnit(kk, pl));
+function convDist(val, from, to, places = 2) {
+  const n = Number(val);
+  if (val === "" || val == null || !(n > 0)) return val == null ? "" : String(val);
+  if (from === to) return to === "mi" ? String(Number(n.toFixed(2))) : String(val);
+  return to === "m" ? String(Math.round(n * 1609.34)) : String(Number((n / 1609.34).toFixed(places)));
+}
 function rampHtml(e) {
   return `<section class="ex"><h3>${esc(e.name)}</h3><p class="rx">${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</p></section>`;
 }
@@ -70,11 +81,11 @@ function exerciseHtml(s, e) {
   let body = "";
   if (tracked && e.kind === "run") {
     const k = runKind(e), plan = L.runPlan(e);
-    const fld = (f, label, val, ph, mode = "decimal") => `<label class="f">${label}<input inputmode="${mode}" data-f="${f}" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></label>`;
+    const fld = (f, label, val, ph, mode = "decimal", conv = false) => `<label class="f">${label}<input inputmode="${mode}" data-f="${f}" value="${esc(val ?? "")}" placeholder="${esc(ph)}">${conv ? '<small class="conv" data-conv></small>' : ""}</label>`;
     const po = `<div><span class="f">Pace /mi</span><output class="po" data-pace>–</output></div>`;
     const pin = (v, kk, pl) => {
       const sec = kk === "reps-dist" ? L.parseClock(v.time || "") : pl.timed, d = kk === "reps-dist" ? pl.meters : Number(v.distance);
-      const pc = sec && d > 0 ? L.pacePerMile(sec, d, kk === "reps-dist" || pl.timed <= 120 ? "m" : "mi") : null;
+      const pc = sec && d > 0 ? L.pacePerMile(sec, d, kk === "reps-dist" ? "m" : v.unit || nativeUnit(kk, pl)) : null;
       return `<label class="f">Pace /mi<input inputmode="numeric" data-f="pace" value="${pc ? C.clock(pc) : ""}" placeholder="m:ss"></label>`;
     };
     const rows = [];
@@ -82,17 +93,21 @@ function exerciseHtml(s, e) {
       for (let i = 0; i < e.sets; i++) {
         const kk = runKind(e, i), pl = L.runPlan(e, i), small = kk === "reps-time" && pl.timed <= 120;
         const v = L.valuesOf(store, s, e, i);
-        const first = kk === "reps-dist" ? fld("time", "Time", v.time, "m:ss", "numeric") : fld("distance", small ? "Distance (m)" : "Distance (mi)", v.distance, "");
+        const eu = entryUnit(e, kk, pl);
+        const first = kk === "reps-dist" ? fld("time", "Time", v.time, "m:ss", "numeric") : fld("distance", `Distance (${eu})`, convDist(v.distance, v.unit || nativeUnit(kk, pl), eu), "", "decimal", true);
         rows.push(`<div class="sets rep" data-ex="${esc(e.id)}" data-set="${i}" data-kind="${kk}"><span class="n">${i + 1}</span>${first}${pin(v, kk, pl)}${fld("hr", "HR", v.hr, "", "numeric")}</div>`);
       }
     } else {
       const v = L.valuesOf(store, s, e, 0);
       const cells = k === "trial"
         ? [fld("time", "2-mile time", v.time, "m:ss", "numeric"), po, fld("hr", "HR", v.hr, "", "numeric")]
-        : [fld("distance", `Distance (${plan.unit})`, v.distance, plan.meters && plan.unit === "mi" ? (plan.meters / 1609.34).toFixed(1) : ""), fld("time", "Time", v.time, "m:ss", "numeric"), po, fld("hr", "HR", v.hr, "", "numeric")];
+        : [fld("distance", `Distance (${entryUnit(e, k, plan)})`, convDist(v.distance, v.unit || plan.unit, entryUnit(e, k, plan)), plan.meters && plan.unit === "mi" && entryUnit(e, k, plan) === "mi" ? (plan.meters / 1609.34).toFixed(1) : "", "decimal", true), fld("time", "Time", v.time, "m:ss", "numeric"), po, fld("hr", "HR", v.hr, "", "numeric")];
       rows.push(`<div class="sets ${k === "trial" ? "" : "run4"}" style="${k === "trial" ? "grid-template-columns:1fr 1fr 1fr" : ""}" data-ex="${esc(e.id)}" data-set="0" data-kind="${k}">${cells.join("")}</div>`);
     }
-    body = rows.join("");
+    const kinds = Array.from({ length: e.segments ? e.sets : 1 }, (_, i) => runKind(e, i));
+    const sk = kinds.find(switchable);
+    const unitSw = sk ? (() => { const u = entryUnit(e, sk, L.runPlan(e, kinds.indexOf(sk))); return `<div class="dunit"><span>Distance in</span>${["mi", "m"].map((x) => `<button data-dunit="${x}" data-exid="${esc(e.exerciseId)}" aria-pressed="${u === x}">${x}</button>`).join("")}</div>`; })() : "";
+    body = unitSw + rows.join("");
   } else if (tracked && e.custom) {
     const rows = [];
     const F = { load: ["lb", "decimal"], reps: ["Reps", "numeric"], rpe: ["RPE", "decimal"], rir: ["RIR", "numeric"], distance: ["yd", "decimal"], time: ["Time", "numeric"] };
@@ -270,8 +285,8 @@ function applyPace(row) {
   const miles = k === "reps-dist" ? plan.meters / 1609.34 : null;
   if (k === "reps-dist") row.querySelector("[data-f=time]").value = L.toClock(pace * miles);
   else {
-    const m = plan.timed / pace;
-    row.querySelector("[data-f=distance]").value = plan.timed <= 120 ? String(Math.round(m * 1609.34)) : m.toFixed(2);
+    const m = plan.timed / pace, eu = entryUnit(e, k, plan);
+    row.querySelector("[data-f=distance]").value = eu === "m" ? String(Math.round(m * 1609.34)) : m.toFixed(2);
   }
 }
 function refreshDerived() {
@@ -287,10 +302,12 @@ function refreshDerived() {
     const e = s.exercises.find((x) => x.id === row.dataset.ex), out = row.querySelector("[data-pace]");
     const v = readRow(row), plan = L.runPlan(e, Number(row.dataset.set)), k = row.dataset.kind;
     let sec, dist, unit;
-    if (k === "reps-time") { sec = plan.timed; dist = Number(v.distance); unit = plan.timed <= 120 ? "m" : "mi"; }
+    if (k === "reps-time") { sec = plan.timed; dist = Number(v.distance); unit = entryUnit(e, k, plan); }
     else if (k === "reps-dist") { sec = L.parseClock(v.time || ""); dist = plan.meters; unit = "m"; }
     else if (k === "trial") { sec = L.parseClock(v.time || ""); dist = 2; unit = "mi"; }
-    else { sec = L.parseClock(v.time || ""); dist = Number(v.distance); unit = plan.unit; }
+    else { sec = L.parseClock(v.time || ""); dist = Number(v.distance); unit = entryUnit(e, k, plan); }
+    const cv = row.querySelector("[data-conv]");
+    if (cv) cv.textContent = unit === "m" && dist > 0 ? `= ${(dist / 1609.34).toFixed(2)} mi` : "";
     const pace = sec && dist > 0 ? L.pacePerMile(sec, dist, unit) : null;
     if (out) out.textContent = pace ? C.clock(pace) : "–";
     const pin = row.querySelector("[data-f=pace]");
@@ -306,6 +323,7 @@ function saveRow(row, typing = false) {
   if (e.kind === "run") {
     const k = row.dataset.kind;
     const plan = L.runPlan(e, Number(row.dataset.set));
+    if (switchable(k) && v.distance) v.distance = convDist(v.distance, entryUnit(e, k, plan), nativeUnit(k, plan), 4); // 4 places so meters round-trip
     if (k === "reps-dist") { v.distance = plan.meters; v.unit = "m"; if (!v.time && !v.hr) v.distance = ""; }
     else if (k === "reps-time") { v.unit = plan.timed <= 120 ? "m" : "mi"; v.time = v.distance ? L.toClock(plan.timed) : ""; }
     else if (k === "run") v.unit = plan.unit;
@@ -458,6 +476,13 @@ function wire() {
     const b = ev.target.closest("button");
     if (!b) return;
     if (b.dataset.prange) { st.prange = b.dataset.prange; render(); return; }
+    if (b.dataset.dunit) {
+      flush();
+      const next = M.clone(store);
+      next.settings[`dunit:${st.athlete}:${b.dataset.exid}`] = b.dataset.dunit;
+      try { commit(next); render(); } catch (err) { notify(err.message); }
+      return;
+    }
     if (b.dataset.act && modAction(b)) return;
     flush();
     if (b.dataset.day) { st.day = b.dataset.day; render(); window.scrollTo(0, 0); }

@@ -86,3 +86,8 @@ details.planned{border:1px solid var(--line);border-radius:12px;padding:6px 12px
 .dstat select{width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:.85rem;border-radius:99px;background:transparent;border:1px solid var(--line);color:var(--muted)}
 .dstat.on.skipped select{color:#D35A69;border-color:#D35A69}
 .skipnote{color:var(--muted);font-size:.9rem;margin:6px 0}
+.dunit{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.dunit button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:3px 12px;min-height:30px;font-size:.8rem}
+.dunit button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.conv{display:block;font-size:.7rem;color:var(--muted);min-height:1em;margin-top:2px}
+.sets:has(.conv){align-items:start}.sets:has(.conv) .n{padding-top:30px}
