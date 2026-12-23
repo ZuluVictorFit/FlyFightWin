@@ -4,8 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
+import { setDefaultResultOrder } from "node:dns";
 import { fileURLToPath } from "node:url";
 
+setDefaultResultOrder("ipv4first"); // some networks stall on IPv6
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = fs.existsSync(path.join(here, "src")) ? here : path.join(here, "../..");
 const [M, L, { effectiveSession }, { merge, cleanCode, API }] = await Promise.all(["model", "live", "program", "sync"].map((f) => import(path.join(app, `src/${f}.js`))));
@@ -16,7 +18,11 @@ const NAMES = { z: "Zack", h: "Hannah" };
 
 async function get(p) {
   const code = cleanCode(fs.readFileSync(codeFile, "utf8"));
-  const res = await fetch(api + p, { headers: { authorization: `Bearer ${code}` }, signal: AbortSignal.timeout(20000) });
+  let res;
+  for (let left = 3; !res; ) { // reads are safe to repeat when the connection stalls
+    try { res = await fetch(api + p, { headers: { authorization: `Bearer ${code}` }, signal: AbortSignal.timeout(8000) }); }
+    catch { if (!--left) throw Error("No connection to the sync service. Check this Mac's internet and try again."); }
+  }
   if (res.status === 401) throw Error("The read-only code was not accepted. It may have been replaced.");
   if (!res.ok) throw Error(`The sync service answered ${res.status}. Try again later.`);
   return res.json();
