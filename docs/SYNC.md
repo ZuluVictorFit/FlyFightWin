@@ -17,7 +17,7 @@
 
 ## Logs server for Claude (`cloud/logs-mcp/`)
 - `node cloud/logs-mcp/install.mjs` copies it to `~/.local/share/flyfightwin-logs`. Run it again after changing `src/` or the server.
-- Uses only the read-only code. Tools: `sync_status`, `get_sessions`, `full_export`. Each pull saves that day's copy to `~/FlyFightWin-backups` in the app's backup format.
+- Uses only the read-only code. Tools: `sync_status`, `get_sessions`, `full_export`. Start it with `node --no-use-system-ca` (loading the Mac certificate store can take 30 seconds). Each pull saves that day's copy to `~/FlyFightWin-backups` in the app's backup format.
 
 ## Tests
 - `npm test` includes `tests/sync.test.js`. Full check on this computer with real backups: `node tests/sync-browser.js <zack.json> <hannah.json>` (local only, nothing is uploaded).
