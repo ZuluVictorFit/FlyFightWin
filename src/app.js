@@ -169,8 +169,10 @@ function renderToday() {
   const work = firstWork < 0 ? [] : plan.slice(firstWork, lastWork + 1); // keeps in-session ramp-ups in their programmed spot
   const workHtml = work.map((e) => (e.warmup ? rampHtml(e) : exerciseHtml(s, e))).join("");
   const n = work.filter((e) => !e.warmup).length;
-  const status = s.status || "";
-  const statusRow = L.isWorkDay(s) ? `<div class="dstat${status ? ` on ${status}` : ""}"><label for="daystatus">Day</label><select id="daystatus">${L.DAY_STATUS.map(([k, l]) => `<option value="${k}"${k === status ? " selected" : ""}>${l}</option>`).join("")}</select></div>` : "";
+  const status = s.status === "done" ? "" : s.status || "";
+  const auto = L.missedByLog(store, baseSession(), date);
+  const shown = status || (auto ? "skipped" : "");
+  const statusRow = L.isWorkDay(s) ? `<div class="dstat${shown ? ` on ${shown}` : ""}"><label for="daystatus">Day</label><select id="daystatus">${L.DAY_STATUS.map(([k, l]) => `<option value="${k || "done"}"${k === shown ? " selected" : ""}>${l}</option>`).join("")}</select></div>${auto ? `<p class="hint">No log 2+ days after this day, so it counts as not done. Log it, or pick Done.</p>` : ""}` : "";
   const toggle = status === "skipped" ? "" : `<div class="row tog"><span>Did a different workout</span>${sw('id="different"', s.different)}</div>`;
   const addBlock = `${added.map((e) => exerciseHtml(s, e)).join("")}${st.form?.type === "add" ? formHtml("add") : `<p><button class="btn" style="width:100%" data-act="add-open">+ Add exercise</button></p>`}`;
   const list = (title, xs) => xs.length ? `<details open><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";

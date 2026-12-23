@@ -118,7 +118,7 @@ assert.equal(await p.locator("#daystatus").inputValue(), "skipped");
 await p.click('[data-tab="Progress"]'); await p.click('[data-prange="all"]');
 assert.match(await p.textContent("#app"), /Training days[\s\S]*Not done[\s\S]*W6 Tue/);
 await p.click('[data-tab="Today"]');
-await p.selectOption("#daystatus", "");
+await p.selectOption("#daystatus", "done");
 assert.equal(await p.locator(".skipnote").count(), 0);
 // every log that existed before is untouched
 const logAfter = await p.evaluate(() => JSON.parse(localStorage.getItem("flyfightwin.log.v3")).records.filter((r) => r.status === "done").map((r) => r.id + JSON.stringify([r.load, r.reps, r.rpe, r.distance, r.seconds])).sort());

@@ -321,3 +321,14 @@ export function exerciseNames(store, blocks) {
 export const DAY_STATUS = [["", "Done"], ["skipped", "Not done"]];
 export const dayStatus = (store, sid) => modsOf(store, sid).status || "";
 export const isWorkDay = (s) => !s.restDay && s.exercises.some((e) => !e.warmup);
+// A session with tracked work (runs, main lifts, anything you chose to track; optional work aside) and nothing
+// logged 2+ days after its programmed day counts as not done. Untracked-only days keep "programmed means done".
+// Logging late, or picking Done (status "done"), overrides it.
+export function missedByLog(store, s, plannedDate, todayISO = today()) {
+  if (!plannedDate || modsOf(store, s.id).status) return false;
+  const limit = new Date(`${todayISO}T12:00:00`); limit.setDate(limit.getDate() - 2);
+  if (plannedDate > limit.toISOString().slice(0, 10)) return false;
+  const work = applyMods(store, s).exercises.filter((e) => !e.warmup && !isOptional(e) && isTracked(store, s.athlete, e));
+  if (!work.length) return false;
+  return !store.records.some((r) => r.type === "set" && r.status === "done" && r.sessionId === s.id);
+}

@@ -343,7 +343,8 @@ export function trainingDays(store, blocks, athlete, range, blockId, today = L.t
     // future days count only once marked (a skip planned ahead, a different workout already set up)
     if (!d || (d > today && !m.status) || !keep({ sessionId: s.id, date: d })) continue;
     out.total++;
-    if (m.status === "skipped") { out.skipped++; out.skippedList.push(`${shortDate(d)} (W${s.week} ${s.day.slice(0, 3)})`); }
+    const auto = L.missedByLog(store, s, d, today);
+    if (m.status === "skipped" || auto) { out.skipped++; out.skippedList.push(`${shortDate(d)} (W${s.week} ${s.day.slice(0, 3)}${auto ? ", no log" : ""})`); }
     else if (m.different) out.different++;
     else out.done++;
   }

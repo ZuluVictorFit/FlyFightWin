@@ -96,6 +96,7 @@ test("day status: done by default; not done is stored per session and counted", 
   let st = L.setMods(empty(), fri.id, (m) => { m.status = "skipped"; });
   M.validateStore(st);
   assert.equal(L.applyMods(st, fri).status, "skipped");
+  for (const s of prog.sessions.filter((x) => x.athlete === "z" && x.week === 1 && x !== fri)) st = L.setMods(st, s.id, (m) => { m.status ||= "done"; }); // isolate from the no-log rule
   const d = trainingDays(st, blocks, "z", "all", "x", "2026-11-22");
   assert.deepEqual([d.total, d.skipped, d.done], [6, 1, 5]); // W1: Mon-Sat training, Sun rest
   assert.deepEqual(L.DAY_STATUS.map((x) => x[1]), ["Done", "Not done"]);
@@ -103,4 +104,21 @@ test("day status: done by default; not done is stored per session and counted", 
   // optional work on a skipped day does not count against you
   const opt = optionalSummary(L.setMods(empty(), wed.id, (m) => { m.status = "skipped"; }), blocks, "z", "all", "x", "2026-11-22");
   assert.ok(opt.every((o) => o.planned === 0 || !/roller/i.test(o.name)));
+});
+test("tracked session with no log 2+ days later counts as not done; untracked-only days and late logs do not", async () => {
+  const { trainingDays } = await import("../src/progress.js");
+  const tue = prog.sessions.find((s) => s.athlete === "z" && s.week === 1 && s.day === "Tuesday"); // tracked run
+  assert.equal(L.missedByLog(empty(), tue, "2026-11-17", "2026-11-18"), false); // within 2 days
+  assert.equal(L.missedByLog(empty(), tue, "2026-11-17", "2026-11-19"), true);
+  const d = trainingDays(empty(), blocks, "z", "all", "x", "2026-11-22");
+  assert.ok(d.skippedList.some((x) => /W1 Tue, no log/.test(x)));
+  // a late log clears it
+  let st = L.saveSet(empty(), prog, tue, tue.exercises.find((e) => e.kind === "run" && !e.warmup), 0, { distance: "0.66", hr: "160" }, 44.8, "2026-11-17");
+  assert.equal(L.missedByLog(st, tue, "2026-11-17", "2026-11-25"), false);
+  // picking Done overrides it
+  st = L.setMods(empty(), tue.id, (m) => { m.status = "done"; });
+  assert.equal(L.missedByLog(st, tue, "2026-11-17", "2026-11-25"), false);
+  // a day whose only tracked work is turned off keeps programmed-means-done
+  const off = { records: [], settings: { "track:z:runs": "off" } };
+  assert.equal(L.missedByLog(off, tue, "2026-11-17", "2026-11-25"), false);
 });
