@@ -88,7 +88,7 @@ async function sessions({ start, end, person = "both" }) {
     const date = L.dateFor(s, b, plan);
     if (!who.includes(plan.athlete) || date < start || date > end) continue;
     const base = effectiveSession(s, plan), full = L.applyMods(s, base), sets = bySession.get(plan.id) || [], used = new Set();
-    const picked = L.dayStatus(s, plan.id), logged = sets.some((r) => r.status === "done");
+    const picked = L.dayStatus(s, plan.id), logged = sets.some((r) => r.status === "done"), why = L.excused(s, bs, b, date);
     const exercises = full.exercises.filter((e) => !e.warmup).map((e) => {
       const mine = sets.filter((r) => r.id.startsWith(`set:${plan.id}:${e.id}:`)).sort((x, y) => (x.slot ?? 0) - (y.slot ?? 0));
       mine.forEach((r) => used.add(r.id));
@@ -96,7 +96,7 @@ async function sessions({ start, end, person = "both" }) {
     });
     out.push({
       date, person: NAMES[plan.athlete], block: b.title, week: plan.week, day: plan.day, title: plan.title,
-      status: !L.isWorkDay(full) ? "rest day" : picked === "skipped" ? "not done" : picked === "done" ? "done" : date > today && !logged ? "upcoming" : L.missedByLog(s, base, date) ? "not done (nothing logged)" : logged ? "done" : date === today ? "today, nothing logged yet" : "done (programmed means done)",
+      status: !L.isWorkDay(full) ? "rest day" : why && !logged ? `not counted (${why})` : picked === "skipped" && !why ? "not done" : picked === "done" ? "done" : date > today && !logged ? "upcoming" : L.missedByLog(s, base, date) ? "not done (nothing logged)" : logged ? "done" : date === today ? "today, nothing logged yet" : "done (programmed means done)",
       different_workout: full.different || undefined, exercises,
       other_logged: sets.filter((r) => !used.has(r.id)).map((r) => ({ name: r.prescriptionSnapshot?.name || r.exerciseId, ...setOf(r) })),
     });

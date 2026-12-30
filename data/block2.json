@@ -1,15 +1,20 @@
 {
-  "id": "athletic-strength-8-block2-v1",
+  "id": "athletic-strength-8-block2-v2",
   "blockId": "athletic-strength-8-block2",
-  "version": 1,
+  "version": 2,
   "weeks": 8,
-  "changeHistory": [],
+  "changeHistory": [
+    {
+      "version": 2,
+      "note": "Week 2 Tuesday: 2-mile time trial replaces the 200 m reps for both athletes; Zack's paces now follow his latest logged 2-mile trial. Coach-approved 2026-12-30."
+    }
+  ],
   "paceDefaults": {
     "z": {
       "value": 44.78627792342048,
       "source": "Two-mile result: 13:43; VDOT 44.79 (test date not recorded).",
-      "autoNewTests": false,
-      "referenceRevision": "z-two-mile-baseline-2026-11"
+      "autoNewTests": true,
+      "referenceRevision": "z-latest-two-mile-2027-01"
     },
     "h": {
       "value": 25.64330809067915,
@@ -18,12 +23,13 @@
       "referenceRevision": "h-two-mile-baseline-2026-11"
     }
   },
-  "sourceSha256": "9219f868bd914737c10e0d597c41928c117df7c0a7c52eddeb83bbd01cdc71bc",
+  "sourceSha256": "9b19ae2b6115939531f4f260bb841c8854253378e70cab1b38e8a8cf3f19d28d",
   "overview": [
     "FLYFIGHTWIN BLOCK 2: 8-WEEK ATHLETIC STRENGTH + STRONGMAN (master, draft, not merged)",
     "Athletes: Zack (z) and Hannah (h). Format: group. exercise | prescription | intensity | rest. Rest days omitted.",
     "Load basis: main barbell lifts as % of true 1RM (RPE in parentheses). SSB squat, front squat and deadlift % from last block's best logged top set (e1RM via RPE chart). Strict press Week 1 set by RPE; e1RM from the top pair, % from Week 2. All runs from current VDOT.",
     "Accessories: double progression inside the rep range; add load once all sets hit the top of the range.",
+    "Week 2 (Tue): 2-mile time trial in place of the 200 m reps (coach-approved 2026-12-30, after the holiday break cut Block 1 short). Paces from Week 2 Thursday on use the result.",
     "Week 8: deload doses plus 2-mile time trial (Tue). Rebase e1RMs from the best top set of the block: strict press and deadlift from Week 7, SSB squat and front squat from Week 4.",
     "Warm-up sets to working load on any barbell lift as needed (not written out beyond the listed ramps).",
     "Main lifts, autoregulation: top set 1+ RPE over target, back-offs -5%; 2+ over or form breaks, back-offs -10% or drop one set; 1+ under, add 2.5-5% next session. If top sets run 1+ RPE over target in 2 straight sessions, flag it."
@@ -1382,16 +1388,16 @@
           "top": null
         },
         {
-          "id": "work-repetition-run",
-          "exerciseId": "repetition-run",
-          "name": "Repetition run",
+          "id": "work-2-mile-time-trial",
+          "exerciseId": "2-mile-time-trial",
+          "name": "2-mile time trial",
           "group": "WORK",
           "order": 2,
-          "sets": 8,
-          "setsText": "8",
-          "prescription": "8 x 200 m",
-          "intensity": "R (current VDOT); fast, relaxed",
-          "rest": "200 m easy jog",
+          "sets": 1,
+          "setsText": "1",
+          "prescription": "2-mile time trial",
+          "intensity": "Strong, even pacing",
+          "rest": "No recoveries",
           "warmup": false,
           "optional": false,
           "unilateral": false,
@@ -9377,16 +9383,16 @@
           "top": null
         },
         {
-          "id": "work-repetition-run",
-          "exerciseId": "repetition-run",
-          "name": "Repetition run",
+          "id": "work-2-mile-time-trial",
+          "exerciseId": "2-mile-time-trial",
+          "name": "2-mile time trial",
           "group": "WORK",
           "order": 2,
-          "sets": 6,
-          "setsText": "6",
-          "prescription": "6 x 200 m",
-          "intensity": "R (current VDOT); fast, relaxed",
-          "rest": "200 m walk/jog",
+          "sets": 1,
+          "setsText": "1",
+          "prescription": "2-mile time trial",
+          "intensity": "Strong, even pacing",
+          "rest": "No recoveries",
           "warmup": false,
           "optional": false,
           "unilateral": false,

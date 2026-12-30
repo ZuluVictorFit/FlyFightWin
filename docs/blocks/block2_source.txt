@@ -2,6 +2,7 @@ FLYFIGHTWIN BLOCK 2: 8-WEEK ATHLETIC STRENGTH + STRONGMAN (master, draft, not me
 Athletes: Zack (z) and Hannah (h). Format: group. exercise | prescription | intensity | rest. Rest days omitted.
 Load basis: main barbell lifts as % of true 1RM (RPE in parentheses). SSB squat, front squat and deadlift % from last block's best logged top set (e1RM via RPE chart). Strict press Week 1 set by RPE; e1RM from the top pair, % from Week 2. All runs from current VDOT.
 Accessories: double progression inside the rep range; add load once all sets hit the top of the range.
+Week 2 (Tue): 2-mile time trial in place of the 200 m reps (coach-approved 2026-12-30, after the holiday break cut Block 1 short). Paces from Week 2 Thursday on use the result.
 Week 8: deload doses plus 2-mile time trial (Tue). Rebase e1RMs from the best top set of the block: strict press and deadlift from Week 7, SSB squat and front squat from Week 4.
 Warm-up sets to working load on any barbell lift as needed (not written out beyond the listed ramps).
 Main lifts, autoregulation: top set 1+ RPE over target, back-offs -5%; 2+ over or form breaks, back-offs -10% or drop one set; 1+ under, add 2.5-5% next session. If top sets run 1+ RPE over target in 2 straight sessions, flag it.
@@ -68,7 +69,7 @@ Mon | Upper Strength | Strict Press
 Tue | Quality Run | Daniels-Informed
   WU. Easy running | 10 min | E (current VDOT); conversational | rest -
   WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 40 sec walk/easy
-  WORK. Repetition run | 8 x 200 m | R (current VDOT); fast, relaxed | rest 200 m easy jog
+  WORK. 2-mile time trial | 2-mile time trial | Strong, even pacing | rest No recoveries
   CD. Easy running | 10 min | E (current VDOT); conversational | rest -
 Wed | Lower Strength | Squat Focus
   WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves
@@ -424,7 +425,7 @@ Mon | Upper Strength | Strict Press
 Tue | Quality Run | Daniels-Informed
   WU. Easy running | 12 min | E (current VDOT); conversational | rest -
   WU. Relaxed strides | 4 x 20 sec | Fast but relaxed | rest 60 sec walk/easy
-  WORK. Repetition run | 6 x 200 m | R (current VDOT); fast, relaxed | rest 200 m walk/jog
+  WORK. 2-mile time trial | 2-mile time trial | Strong, even pacing | rest No recoveries
   CD. Easy running | 10 min | E (current VDOT); conversational | rest -
 Wed | Lower Strength | Squat Focus
   WU. Easy cardio + leg swings + ankle rocks | 5 min + 10/side each | Controlled | rest 15 sec moves

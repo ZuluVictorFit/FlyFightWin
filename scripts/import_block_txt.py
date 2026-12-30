@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Convert a written block (TXT master) into program JSON. Text fields are copied verbatim.
-Usage: python3 scripts/import_block_txt.py docs/blocks/block2_source.txt data/block2.json athletic-strength-8-block2"""
+Usage: python3 scripts/import_block_txt.py docs/blocks/block2_source.txt data/block2.json athletic-strength-8-block2 [version] [change note]
+A re-import keeps the block's own paceDefaults and change history."""
 import json, re, sys, hashlib
 
 src, out, block_id = sys.argv[1:4]
+version = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+note = sys.argv[5] if len(sys.argv) > 5 else ""
+try: prior = json.load(open(out))
+except FileNotFoundError: prior = {}
 raw = open(src, encoding="utf-8").read()
 lines = raw.split("\n")
 base = json.load(open("data/program.json"))
@@ -112,8 +117,9 @@ for a in ("z", "h"):
                          "restDay": True, "note": "", "reduced": False, "exercises": []})
 order = {d: i for i, d in enumerate(DAYS.values())}
 sessions.sort(key=lambda s: (s["athlete"] != "z", s["week"], order[s["day"]]))
-prog = {"id": f"{block_id}-v1", "blockId": block_id, "version": 1, "weeks": 8, "changeHistory": [],
-        "paceDefaults": base["paceDefaults"], "sourceSha256": hashlib.sha256(raw.encode()).hexdigest(),
+prog = {"id": f"{block_id}-v{version}", "blockId": block_id, "version": version, "weeks": 8,
+        "changeHistory": prior.get("changeHistory", []) + ([{"version": version, "note": note}] if note else []),
+        "paceDefaults": prior.get("paceDefaults", base["paceDefaults"]), "sourceSha256": hashlib.sha256(raw.encode()).hexdigest(),
         "overview": overview, "sessions": sessions}
 json.dump(prog, open(out, "w"), indent=2, ensure_ascii=False); open(out, "a").write("\n")
 print(len(sessions), "sessions;", sum(len(s["exercises"]) for s in sessions), "exercise rows")

@@ -324,6 +324,16 @@ export const isWorkDay = (s) => !s.restDay && s.exercises.some((e) => !e.warmup)
 // A session with tracked work (runs, main lifts, anything you chose to track; optional work aside) and nothing
 // logged 2+ days after its programmed day counts as not done. Untracked-only days keep "programmed means done".
 // Logging late, or picking Done (status "done"), overrides it.
+// Days that are not held against anyone: a planned pause (blocks.json "pauses"), or days past the start of the
+// next block. Returns the reason, or "". Anything logged on such a day still counts as training.
+export function excused(store, blocks, block, date) {
+  if (!date) return "";
+  const pause = (block.pauses || []).find((p) => date >= p.from && date <= p.to);
+  if (pause) return pause.label;
+  const start = startDate(store, block);
+  return blocks.some((b) => b.id !== block.id && startDate(store, b) > start && startDate(store, b) <= date) ? `${block.title} has ended` : "";
+}
+export const hasLog = (store, sid) => store.records.some((r) => r.type === "set" && r.status === "done" && r.sessionId === sid);
 export function missedByLog(store, s, plannedDate, todayISO = today()) {
   if (!plannedDate || modsOf(store, s.id).status) return false;
   const limit = new Date(`${todayISO}T12:00:00`); limit.setDate(limit.getDate() - 2);

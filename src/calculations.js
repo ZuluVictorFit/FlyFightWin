@@ -240,7 +240,7 @@ export function runReferences(store, a) {
       r.variant === "2-mile-time-trial" &&
       (r.distance == null || (r.distance === 2 && r.distanceUnit === "mi")) &&
       r.status === "done" &&
-      r.seconds > 0
+      r.seconds >= 450 // faster than 7:30 is a time still being typed, not a 2-mile result
     )
       return [
         {
@@ -255,12 +255,15 @@ export function runReferences(store, a) {
 }
 export function activeReference(store, a, policy = {}) {
   const refs = runReferences(store, a),
-    pin = store.settings[`pace:${a}`],
     fallback = policy[a] || {
       value: null,
       source: "Choose a valid pace reference.",
       autoNewTests: false,
-    };
+    },
+    // A pin made under an older approved baseline does not carry into a block with a newer one.
+    pinRevision = store.settings[`pace:${a}:referenceRevision`],
+    stale = pinRevision && fallback.referenceRevision && pinRevision !== fallback.referenceRevision,
+    pin = stale ? "" : store.settings[`pace:${a}`];
   if (pin) {
     if (pin === "pdf" || pin === "program")
       return {

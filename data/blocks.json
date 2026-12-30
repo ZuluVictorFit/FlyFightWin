@@ -1,6 +1,7 @@
 {
   "blocks": [
-    { "id": "athletic-strength-8", "title": "Block 1", "file": "program.json", "start": "2026-11-16", "legacyStartKey": true },
-    { "id": "athletic-strength-8-block2", "title": "Block 2", "file": "block2.json", "start": "2027-01-11" }
+    { "id": "athletic-strength-8", "title": "Block 1", "file": "program.json", "start": "2026-11-16", "legacyStartKey": true,
+      "pauses": [{ "from": "2026-12-24", "to": "2027-01-03", "label": "Holiday deload" }] },
+    { "id": "athletic-strength-8-block2", "title": "Block 2", "file": "block2.json", "start": "2027-01-04" }
   ]
 }

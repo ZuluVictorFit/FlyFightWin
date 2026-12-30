@@ -38,3 +38,17 @@ test("block 2 ids never collide with block 1", () => {
   const ids = new Set(b1.sessions.map((s) => s.id));
   assert.ok(prog.sessions.every((s) => !ids.has(s.id)));
 });
+test("block 2 v2 changes only Week 2 Tuesday's work row, for both athletes", () => {
+  const v1 = JSON.parse(fs.readFileSync("data/archive/athletic-strength-8-block2-v1.json", "utf8"));
+  assert.equal(prog.version, 2);
+  const changed = [];
+  for (const s of prog.sessions) {
+    const old = v1.sessions.find((x) => x.id === s.id);
+    if (JSON.stringify(old) === JSON.stringify(s)) continue;
+    changed.push(s.id);
+    assert.deepEqual(s.exercises.filter((e) => e.group !== "WORK"), old.exercises.filter((e) => e.group !== "WORK")); // warm-up and cool-down kept
+    const trial = prog.sessions.find((x) => x.athlete === s.athlete && x.week === 8 && x.day === "Tuesday").exercises.find((e) => e.group === "WORK");
+    assert.deepEqual(s.exercises.find((e) => e.group === "WORK"), trial); // same test as Week 8
+  }
+  assert.deepEqual(changed.sort(), ["athletic-strength-8-block2:w2-tuesday-h", "athletic-strength-8-block2:w2-tuesday-z"]);
+});

@@ -326,7 +326,7 @@ export function optionalSummary(store, blocks, athlete, range, blockId, today = 
     const d = planned(s.id, "");
     for (const e of s.exercises.filter(L.isOptional)) {
       const done = L.didIt(store, s, e);
-      if (!keep({ sessionId: s.id, date: d }) || (d > today && !done) || (L.dayStatus(store, s.id) === "skipped" && !done)) continue;
+      if (!keep({ sessionId: s.id, date: d }) || (d > today && !done) || (L.dayStatus(store, s.id) === "skipped" && !done) || (!done && L.excused(store, blocks, b, d))) continue;
       const o = out.get(e.exerciseId) || { name: e.name.replace(/\s*\(optional\)/i, ""), done: 0, planned: 0 };
       o.planned++; if (done) o.done++;
       out.set(e.exerciseId, o);
@@ -344,9 +344,11 @@ export function trainingDays(store, blocks, athlete, range, blockId, today = L.t
     const d = planned(s.id, ""), m = L.modsOf(store, s.id);
     // future days count only once marked (a skip planned ahead, a different workout already set up)
     if (!d || (d > today && !m.status) || !keep({ sessionId: s.id, date: d })) continue;
+    const why = L.excused(store, blocks, b, d);
+    if (why && !L.hasLog(store, s.id) && (m.status === "skipped" || !m.different)) continue;
     out.total++;
-    const auto = L.missedByLog(store, s, d, today);
-    if (m.status === "skipped" || auto) { out.skipped++; out.skippedList.push(`${shortDate(d)} (W${s.week} ${s.day.slice(0, 3)}${auto ? ", no log" : ""})`); }
+    const auto = !why && L.missedByLog(store, s, d, today);
+    if ((m.status === "skipped" && !why) || auto) { out.skipped++; out.skippedList.push(`${shortDate(d)} (W${s.week} ${s.day.slice(0, 3)}${auto ? ", no log" : ""})`); }
     else if (m.different) out.different++;
     else out.done++;
   }
