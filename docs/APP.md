@@ -61,3 +61,4 @@
 - Added runs feed Running fitness and Easy runs (R reps and "other" are not charted, same as before). An added 2-mile trial counts as a trial for paces.
 - Checks: `tests/add-run.test.js`, `node tests/add-run-browser.js <backup.json>`.
 - The add form has an Exercise | Run switch. An open add or swap form closes when the day, week, tab or person changes, on restart, and after 5+ minutes away.
+- With "Did a different workout" on, Warm-up and Planned workout start minimized. The planned list stays open while you pick items to keep.

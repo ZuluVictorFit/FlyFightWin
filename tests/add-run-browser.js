@@ -10,7 +10,14 @@ await p.setInputFiles("#restore1", process.argv[2]); await p.waitForTimeout(1200
 const before = await logs();
 await p.evaluate(() => localStorage.setItem("flyfightwin.resume", JSON.stringify({ athlete: "z", tab: "Today", block: "athletic-strength-8", week: 7, day: "Wednesday", at: "2099-01-01" })));
 await p.reload(); await p.waitForSelector("h1");
+const openWarm = () => p.locator("details", { hasText: "Warm-up" }).first().evaluate((d) => d.open);
+assert.equal(await openWarm(), true); // normal day: warm-up open
 await p.check("#different");
+assert.equal(await openWarm(), false); assert.equal(await p.locator("details.planned").evaluate((d) => d.open), false);
+await p.screenshot({ path: "/tmp/shots/diff-min.png" });
+await p.click("details.planned summary"); await p.locator("details.planned [data-include]").first().check();
+assert.equal(await p.locator("details.planned").evaluate((d) => d.open), true); // stays open while picking
+await p.locator("details.planned [data-include]").first().uncheck();
 // the switch swaps forms in place; an open form does not survive a restart or a day change
 await p.click('[data-act="add-open"]'); assert.equal(await p.locator("#fname").count(), 1);
 await p.screenshot({ path: "/tmp/shots/add-switch.png" });

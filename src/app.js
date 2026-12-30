@@ -218,7 +218,7 @@ function differentHtml(s, work) {
   const kept = (e) => s.include.includes(e.id.replace(/^sw-/, "")) || logged(e);
   const pick = items.map((e) => `<div class="row"><span>${esc(e.name)}<small class="hint" style="display:block">${esc(e.custom ? `Swapped for ${e.swappedFor}` : [e.prescription, e.intensity].filter(Boolean).join(" · "))}</small></span>${sw(`data-include="${esc(e.id.replace(/^sw-/, ""))}"${logged(e) ? ' disabled title="Has logged sets"' : ""}`, kept(e))}</div>`).join("");
   const nk = items.filter(kept).length;
-  return `<details class="planned"${!nk || st.plannedOpen === s.id ? " open" : ""}><summary>Planned workout · keep ${nk} of ${items.length}</summary><p class="hint">Turn on what you are still doing. It moves into today's list.</p>${pick}</details>${items.filter(kept).map((e) => exerciseHtml(s, e)).join("")}`;
+  return `<details class="planned"${st.plannedOpen === s.id ? " open" : ""}><summary>Planned workout · keep ${nk} of ${items.length}</summary><p class="hint">Turn on what you are still doing. It moves into today's list.</p>${pick}</details>${items.filter(kept).map((e) => exerciseHtml(s, e)).join("")}`;
 }
 function renderToday() {
   const s = session();
@@ -238,7 +238,7 @@ function renderToday() {
   const statusRow = why ? `<p class="hint">${esc(why)}. Not counted unless you log something.</p>` : L.isWorkDay(s) ? `<div class="dstat${shown ? ` on ${shown}` : ""}"><label for="daystatus">Day</label><select id="daystatus">${L.DAY_STATUS.map(([k, l]) => `<option value="${k || "done"}"${k === shown ? " selected" : ""}>${l}</option>`).join("")}</select></div>${auto ? `<p class="hint">No log 2+ days after this day, so it counts as not done. Log it, or pick Done.</p>` : ""}` : "";
   const toggle = status === "skipped" ? "" : `<div class="row tog"><span>Did a different workout</span>${sw('id="different"', s.different)}</div>`;
   const addBlock = `${added.map((e) => exerciseHtml(s, e)).join("")}${st.form?.type === "add" ? formHtml("add") : st.form?.type === "run" ? runFormHtml() : `<div class="frow" style="margin:14px 0"><button class="btn" data-act="add-open">+ Add exercise</button><button class="btn" data-act="run-open">+ Add run</button></div>`}`;
-  const list = (title, xs) => xs.length ? `<details open><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
+  const list = (title, xs, open = true) => xs.length ? `<details${open ? " open" : ""}><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
     : "";
@@ -249,7 +249,7 @@ function renderToday() {
   ${status === "skipped"
     ? `<p class="skipnote">Not done. Nothing on this day counts.</p><details class="planned"><summary>Planned workout</summary>${list("Warm-up", warm)}${workHtml}${added.map((e) => exerciseHtml(s, e)).join("")}${list("Cool-down", cool)}</details>`
     : `${toggle}
-  ${list("Warm-up", warm)}
+  ${list("Warm-up", warm, !s.different)}
   ${s.different ? differentHtml(s, work) : workHtml}
   ${addBlock}
   ${list("Cool-down", cool)}`}`;
@@ -512,6 +512,7 @@ function wire() {
       return;
     }
     if (t.id === "different") {
+      st.plannedOpen = null;
       const sid = baseSession().id;
       try { commit(L.setMods(store, sid, (m) => { m.different = t.checked; })); render(); } catch (err) { notify(err.message); }
       return;
@@ -597,7 +598,7 @@ async function boot() {
   else setBlock(keep.id);
   if (!saved.athlete && !localStorage.getItem(RESUME)) jumpToToday(active);
   if (!plannedSession()) Object.assign(st, { week: 1, day: "Monday" });
-  delete st.newcode; delete st.form; // an open add/swap form never survives a restart
+  delete st.newcode; delete st.plannedOpen; delete st.form; // an open add/swap form never survives a restart
   wire();
   render();
   sync.run();
