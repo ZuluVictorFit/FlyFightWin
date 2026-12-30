@@ -53,3 +53,10 @@
 - `excused` in `src/live.js`: days in a pause, or past the next block's start (Block 1 Week 8), never count as Not done. Anything logged on them still counts. The day shows a short note instead of the Day picker.
 - Block 2 v2: Week 2 Tuesday is the 2-mile time trial for both athletes (was 200 m reps); v1 is in `data/archive`. In Block 2 both athletes' paces follow their latest logged 2-mile trial. A pin from an older pace baseline no longer applies once a block carries a newer `referenceRevision`, and times under 7:30 are ignored as half-typed.
 - Check: `node tests/dates-browser.js <zack.json>`.
+
+## Add run
+- "+ Add run" sits next to "+ Add exercise" on every day (use it with "Did a different workout" to run instead of lift). Types in `RUN_TYPES` (`src/live.js`): easy, tempo, threshold intervals, hard intervals (I), short fast reps (R), 2-mile pace reps, 2-mile time trial, other.
+- Stored log-side in `settings["mods:<sessionId>"].added` as `{ id, run, sets, each, eachUnit, rest }`; the program file never changes. The card and records are the normal run ones, with the current VDOT pace target.
+- Rep types ask for reps, length (min, sec, meters, miles) and recovery, prefilled from that athlete's own programmed dose (`runDose`), and have "+ Add rep". Mile repeats log time and are saved in meters.
+- Added runs feed Running fitness and Easy runs (R reps and "other" are not charted, same as before). An added 2-mile trial counts as a trial for paces.
+- Checks: `tests/add-run.test.js`, `node tests/add-run-browser.js <backup.json>`.

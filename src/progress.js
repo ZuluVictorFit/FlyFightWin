@@ -21,7 +21,7 @@ export function vdotFromPace(secPerMile, type) {
   const v = 1609.34 / (secPerMile / 60);
   return (-4.6 + 0.182258 * v + 0.000104 * v * v) / f;
 }
-const repDesc = (x) => (x.r.distanceUnit === "m" ? `${x.r.distance} m` : x.r.seconds > 0 ? `${Math.round(x.mi * 100) / 100} mi` : `${Math.round(x.sec / 60)} min`);
+const repDesc = (x) => (x.r.distanceUnit === "m" ? (x.r.distance === 1609 ? "1 mi" : `${x.r.distance} m`) : x.r.seconds > 0 ? `${Math.round(x.mi * 100) / 100} mi` : `${Math.round(x.sec / 60)} min`);
 // Least-squares trend over the last 6 values; tolerance is a fraction of the mean.
 export function trend(values, tol, lowerIsBetter = false) {
   const v = values.slice(-6);
@@ -203,9 +203,11 @@ export function buildCards(store, blocks, athlete, range, blockId, today = L.tod
     cards.push({ key: e.exerciseId, title: e.name, useE, pts, stats, trend: tr, ready, added: Boolean(e.custom), swapped: (swappedOut.get(e.exerciseId) || []).sort() });
   }
   // Runs: one "Running fitness" card (VDOT equivalent of each quality session) and one "Easy runs" pace card.
-  const fit = new Map(), easy = new Map();
+  const fit = new Map(), easy = new Map(), withMods = new Map();
+  const modded = (s) => { if (!withMods.has(s.id)) withMods.set(s.id, L.applyMods(store, s)); return withMods.get(s.id); };
   for (const r of mine.filter((x) => x.distance > 0)) {
-    const s = sessions.get(r.sessionId), e = s?.exercises.find((x) => x.exerciseId === r.exerciseId && x.kind === "run");
+    const s = sessions.get(r.sessionId);
+    const e = (s && modded(s).exercises.find((x) => x.added && x.kind === "run" && r.id.startsWith(`set:${s.id}:${x.id}:`))) || s?.exercises.find((x) => x.exerciseId === r.exerciseId && x.kind === "run");
     if (!e || !L.isTracked(store, athlete, e)) continue;
     const idx = Number.isInteger(r.slot) ? r.slot : 0, plan = L.runPlan(e, idx);
     const sec = r.seconds > 0 ? r.seconds : plan.timed; // time-based reps: the prescribed duration is the time

@@ -92,7 +92,7 @@ function runKind(e, i = 0) {
   const plan = L.runPlan(e, i);
   if (plan.trial) return "trial";
   const multi = Boolean(e.segments) || e.sets > 1;
-  if (multi && plan.meters && plan.unit === "m") return "reps-dist";
+  if (multi && plan.meters) return "reps-dist"; // mile repeats too; saved in meters
   if (multi && plan.timed) return "reps-time";
   return "run";
 }
@@ -142,7 +142,7 @@ function exerciseHtml(s, e) {
     const kinds = Array.from({ length: e.segments ? e.sets : 1 }, (_, i) => runKind(e, i));
     const sk = kinds.find(switchable);
     const unitSw = sk ? (() => { const u = entryUnit(e, sk, L.runPlan(e, kinds.indexOf(sk))); return `<div class="dunit"><span>Distance in</span>${["mi", "m"].map((x) => `<button data-dunit="${x}" data-exid="${esc(e.exerciseId)}" aria-pressed="${u === x}">${x}</button>`).join("")}</div>`; })() : "";
-    body = unitSw + rows.join("");
+    body = unitSw + rows.join("") + (e.added && e.reps ? `<button class="linkbtn" data-act="add-set" data-id="${esc(e.id)}">+ Add rep</button>` : "");
   } else if (tracked && e.custom) {
     const rows = [];
     const F = { load: ["lb", "decimal"], reps: ["Reps", "numeric"], rpe: ["RPE", "decimal"], rir: ["RIR", "numeric"], distance: ["yd", "decimal"], time: ["Time", "numeric"] };
@@ -183,7 +183,9 @@ function exerciseHtml(s, e) {
     const head = e.swappedFor
       ? `<h3>${esc(e.name)}<button class="linkbtn r" data-act="swap-undo" data-id="${esc(e.id.slice(3))}">Undo</button></h3><p class="hint">Swapped for ${esc(e.swappedFor)}${e.swapRx ? ` · ${esc(e.swapRx)}` : ""}</p>`
       : `<h3>${esc(e.name)}<span class="tag">Added</span><button class="linkbtn r" data-act="add-remove" data-id="${esc(e.id)}">Remove</button></h3>`;
-    return `<section class="ex" data-section="${esc(e.id)}">${head}${body}</section>`;
+    const rx = [e.prescription === e.name ? "" : e.prescription, e.intensity].filter(Boolean).join(" · ");
+    const runInfo = e.kind === "run" ? `${rx ? `<p class="rx">${esc(rx)}</p>` : ""}${paces.map((x) => `<p class="pace">${esc(x)}</p>`).join("")}${e.rest ? `<p class="hint">Rest ${esc(e.rest)}</p>` : ""}` : "";
+    return `<section class="ex" data-section="${esc(e.id)}">${head}${runInfo}${body}</section>`;
   }
   const swapLink = `<button class="linkbtn r" data-act="swap-open" data-id="${esc(e.id)}">Swap</button>`;
   const form = st.form?.type === "swap" && st.form.id === e.id ? formHtml("swap", e) : "";
@@ -198,6 +200,14 @@ function formHtml(type, e) {
   <p class="err" id="ferr"></p>
   <div class="frow"><button class="btn" data-act="form-cancel">Cancel</button><button class="btn solid" data-act="${type}-save" data-id="${esc(e?.id || "")}">${type === "swap" ? "Swap for today" : "Add to today"}</button></div>
   ${type === "swap" ? `<p class="hint">Only this session changes. The program stays the same.</p>` : ""}</div>`;
+}
+function runFormHtml() {
+  const type = st.form.run, d = L.runDose(program, st.athlete, st.week, type);
+  return `<div class="sheet"><h4>Add run</h4>
+  <label class="f">Type of run<select id="rtype">${Object.entries(L.RUN_TYPES).map(([k, t]) => `<option value="${k}"${k === type ? " selected" : ""}>${esc(t.label)}</option>`).join("")}</select></label>
+  ${d ? `<div class="frow"><label class="f">Reps<input id="rsets" inputmode="numeric" value="${d[0]}"></label><label class="f">Each<input id="reach" inputmode="decimal" value="${d[1]}"></label><label class="f">Unit<select id="runit">${[["min", "min"], ["sec", "sec"], ["m", "meters"], ["mi", "miles"]].map(([k, l]) => `<option value="${k}"${k === d[2] ? " selected" : ""}>${l}</option>`).join("")}</select></label></div><label class="f" style="margin-top:8px">Recovery<input id="rrest" autocomplete="off" value="${esc(d[3])}"></label>` : `<p class="hint">Logs ${type === "trial" ? "your 2-mile time" : "distance, time"} and HR.</p>`}
+  <p class="err" id="ferr"></p>
+  <div class="frow"><button class="btn" data-act="form-cancel">Cancel</button><button class="btn solid" data-act="run-save">Add to today</button></div></div>`;
 }
 // Different workout: pick planned items to keep (they become normal cards), the rest stay folded away.
 // Anything already logged counts as kept, so no entry is ever hidden.
@@ -226,7 +236,7 @@ function renderToday() {
   const shown = status || (auto ? "skipped" : "");
   const statusRow = why ? `<p class="hint">${esc(why)}. Not counted unless you log something.</p>` : L.isWorkDay(s) ? `<div class="dstat${shown ? ` on ${shown}` : ""}"><label for="daystatus">Day</label><select id="daystatus">${L.DAY_STATUS.map(([k, l]) => `<option value="${k || "done"}"${k === shown ? " selected" : ""}>${l}</option>`).join("")}</select></div>${auto ? `<p class="hint">No log 2+ days after this day, so it counts as not done. Log it, or pick Done.</p>` : ""}` : "";
   const toggle = status === "skipped" ? "" : `<div class="row tog"><span>Did a different workout</span>${sw('id="different"', s.different)}</div>`;
-  const addBlock = `${added.map((e) => exerciseHtml(s, e)).join("")}${st.form?.type === "add" ? formHtml("add") : `<p><button class="btn" style="width:100%" data-act="add-open">+ Add exercise</button></p>`}`;
+  const addBlock = `${added.map((e) => exerciseHtml(s, e)).join("")}${st.form?.type === "add" ? formHtml("add") : st.form?.type === "run" ? runFormHtml() : `<div class="frow" style="margin:14px 0"><button class="btn" data-act="add-open">+ Add exercise</button><button class="btn" data-act="run-open">+ Add run</button></div>`}`;
   const list = (title, xs) => xs.length ? `<details open><summary>${title} · ${xs.length}</summary><ul>${xs.map((e) => `<li>${esc(e.name)} · ${esc(e.prescription)}${e.intensity ? ` · ${esc(e.intensity)}` : ""}</li>`).join("")}</ul></details>` : "";
   const empty = !store.records.length
     ? `<div class="card"><h2>Bring your old data</h2><p class="muted">Restore your backup file once and everything carries over.</p><p><label class="btn solid" style="display:inline-block;padding:12px 16px;border-radius:10px">Choose backup file<input id="restore1" type="file" accept="application/json,.json" hidden></label></p></div>`
@@ -362,7 +372,7 @@ function saveRow(row, typing = false) {
     const k = row.dataset.kind;
     const plan = L.runPlan(e, Number(row.dataset.set));
     if (switchable(k) && v.distance) v.distance = convDist(v.distance, entryUnit(e, k, plan), nativeUnit(k, plan), 4); // 4 places so meters round-trip
-    if (k === "reps-dist") { v.distance = plan.meters; v.unit = "m"; if (!v.time && !v.hr) v.distance = ""; }
+    if (k === "reps-dist") { v.distance = Math.round(plan.meters); v.unit = "m"; if (!v.time && !v.hr) v.distance = ""; }
     else if (k === "reps-time") { v.unit = plan.timed <= 120 ? "m" : "mi"; v.time = v.distance ? L.toClock(plan.timed) : ""; }
     else if (k === "run") v.unit = plan.unit;
   }
@@ -403,12 +413,24 @@ function flush() {
 // Swap, add, undo, remove, add set. Returns true when handled.
 function modAction(b) {
   const a = b.dataset.act, id = b.dataset.id, sid = plannedSession()?.id;
-  if (!sid || !["swap-open", "add-open", "form-cancel", "swap-save", "add-save", "swap-undo", "add-remove", "add-set"].includes(a)) return false;
+  if (!sid || !["swap-open", "add-open", "form-cancel", "swap-save", "add-save", "swap-undo", "add-remove", "add-set", "run-open", "run-save"].includes(a)) return false;
   flush();
   const upd = (fn) => { try { commit(L.setMods(store, sid, fn)); } catch (err) { notify(err.message); } };
   if (a === "swap-open") st.form = { type: "swap", id };
   else if (a === "add-open") st.form = { type: "add" };
+  else if (a === "run-open") st.form = { type: "run", run: "easy" };
   else if (a === "form-cancel") st.form = null;
+  else if (a === "run-save") {
+    const run = st.form.run, spec = { id: `add-${Date.now().toString(36)}`, run, name: L.RUN_TYPES[run].name || L.RUN_TYPES[run].label, exerciseId: L.RUN_TYPES[run].exerciseId, sets: 1 };
+    if (L.RUN_TYPES[run].dose) {
+      const sets = Number($("#rsets").value), each = Number($("#reach").value);
+      if (!(Number.isInteger(sets) && sets >= 1 && sets <= 30)) { $("#ferr").textContent = "Reps must be 1 to 30"; return true; }
+      if (!(each > 0)) { $("#ferr").textContent = "Enter how long each rep is"; return true; }
+      Object.assign(spec, { sets, each, eachUnit: $("#runit").value, rest: $("#rrest").value.trim() });
+    }
+    upd((m) => { m.added.push(spec); });
+    st.form = null;
+  }
   else if (a === "swap-save" || a === "add-save") {
     const name = $("#fname").value.trim().replace(/\s+/g, " "), sets = Math.round(Number($("#fsets")?.value || 0));
     const fields = [...document.querySelectorAll("input[name=ffield]:checked")].map((x) => x.value);
@@ -427,6 +449,7 @@ function modAction(b) {
   } else if (a === "add-set") upd((m) => { m.extra[id] = (m.extra[id] || 0) + 1; });
   render();
   if (a.endsWith("-open")) $("#fname")?.focus();
+  if (a === "run-open") $("#rtype")?.closest(".sheet").scrollIntoView({ block: "center" });
   return true;
 }
 function download(data, name) {
@@ -466,6 +489,7 @@ function wire() {
   app.addEventListener("change", (ev) => {
     const t = ev.target;
     if (t.id === "restore1" || t.id === "restore2") return restore(t.files[0]);
+    if (t.id === "rtype") { st.form = { type: "run", run: t.value }; render(); $("#rtype").closest(".sheet").scrollIntoView({ block: "center" }); return; }
     if (t.id === "syncwho") { sync.setPerson(t.value); t.blur(); return; }
     if (t.id === "who") { flush(); st.athlete = t.value; render(); return; }
     if (t.dataset.did) {

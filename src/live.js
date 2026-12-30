@@ -31,6 +31,7 @@ export function groupOf(e) {
   return null; // bodyweight work, Pallof press, strides, curls: never tracked
 }
 export function isTracked(store, a, e) {
+  if (e.added && e.kind === "run") return true; // you added it to log it
   if (e.custom) return store.settings?.[`trackx:${a}:${e.exerciseId}`] !== "off"; // you chose to log it
   const g = groupOf(e);
   if (!g) return false;
@@ -277,7 +278,41 @@ export const FIELDS = [["load", "Weight"], ["reps", "Reps"], ["rpe", "RPE"], ["r
 export const fieldsOf = (spec) => spec.fields?.length ? spec.fields : spec.logAs === "dist" ? ["load", "distance", "rpe"] : ["load", "reps", "rpe"];
 export const slug = (name) => String(name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom";
 export const modsOf = (store, sid) => store.settings?.[`mods:${sid}`] || { swaps: {}, added: [], extra: {}, different: false };
+// Added runs: { id, run: <type>, sets, each, eachUnit, rest }. They use the program's own run cards, pace targets and
+// record shape, so times, paces and charts work the same as a programmed run. Types with no reps log one block.
+export const RUN_TYPES = {
+  easy: { label: "Easy run", exerciseId: "easy-running", intensity: "E (current VDOT); conversational" },
+  tempo: { label: "Tempo run (continuous)", name: "Tempo run", exerciseId: "tempo-run", intensity: "T (current VDOT) / RPE 6-7" },
+  threshold: { label: "Threshold intervals", exerciseId: "cruise-interval", intensity: "T (current VDOT) / RPE 6-7", pace: "T", dose: [4, 5, "min", "1 min easy jog"] },
+  interval: { label: "Hard intervals (I pace)", name: "Intervals", exerciseId: "interval-run", intensity: "I (current VDOT) / RPE 8-9", pace: "I", dose: [5, 3, "min", "2 min easy jog"] },
+  reps: { label: "Short fast reps (R pace)", name: "Repetitions", exerciseId: "repetition-run", intensity: "R (current VDOT); fast, relaxed", pace: "R", dose: [8, 200, "m", "200 m easy jog"] },
+  twomile: { label: "2-mile pace reps", exerciseId: "2-mile-pace-run", intensity: "Current 2-mile pace; even splits", pace: "2M", dose: [6, 400, "m", "400 m easy jog"] },
+  trial: { label: "2-mile time trial", exerciseId: "2-mile-time-trial", intensity: "Strong, even pacing" },
+  other: { label: "Other run (no pace target)", name: "Run", exerciseId: "other-run", intensity: "" },
+};
+export function runExercise(spec, sets) {
+  const t = RUN_TYPES[spec.run], name = t.name || t.label;
+  return {
+    id: spec.id, exerciseId: t.exerciseId, name, kind: "run", group: "WORK", added: true, custom: true, reps: Boolean(t.dose),
+    sets: t.dose ? sets : 1, prescription: t.dose ? `${sets} x ${spec.each} ${spec.eachUnit}` : spec.run === "trial" ? name : "",
+    intensity: t.intensity, rest: t.dose ? spec.rest || "" : "", loadUnit: "lb", unilateral: false,
+  };
+}
+// Starting dose for a rep-type run: this athlete's own programmed one, the latest up to this week, else the next one.
+export function runDose(program, athlete, week, type) {
+  const t = RUN_TYPES[type];
+  if (!t?.dose) return null;
+  const seen = [];
+  for (const s of program.sessions) if (s.athlete === athlete) for (const e of s.exercises) {
+    if (e.kind !== "run" || e.warmup || e.segments || paceType(e) !== t.pace) continue;
+    const m = /^(\d+) x (\d+(?:\.\d+)?) (min|sec|m|mi)$/.exec(e.prescription);
+    if (m) seen.push({ week: s.week, dose: [Number(m[1]), Number(m[2]), m[3], e.rest === "-" ? "" : e.rest] });
+  }
+  seen.sort((a, b) => a.week - b.week);
+  return (seen.filter((x) => x.week <= week).at(-1) || seen[0])?.dose || t.dose;
+}
 export function customExercise(spec, sets, from = null) {
+  if (spec.run && RUN_TYPES[spec.run]) return runExercise(spec, sets);
   return {
     id: spec.id, exerciseId: spec.exerciseId, name: spec.name, kind: "strength", custom: true, fields: fieldsOf(spec),
     sets, prescription: "", intensity: "", rest: "", loadUnit: "lb", unilateral: false, group: "",
@@ -306,7 +341,7 @@ export function setMods(store, sid, fn) {
 // Mark a custom exercise's logged sets as not done (used when an added exercise is removed).
 export function dropSets(store, sid, exId) {
   const next = M.clone(store);
-  for (const r of next.records) if (r.type === "set" && r.id.startsWith(`set:${sid}:${exId}:`) && r.status === "done") Object.assign(r, { status: "skipped", load: null, reps: null, rpe: null, distance: null, updatedAt: new Date().toISOString() });
+  for (const r of next.records) if (r.type === "set" && r.id.startsWith(`set:${sid}:${exId}:`) && r.status === "done") Object.assign(r, { status: "skipped", load: null, reps: null, rpe: null, distance: null, seconds: null, averagePaceSecondsPerMile: null, averageHr: null, updatedAt: new Date().toISOString() });
   return next;
 }
 // Names for autocomplete: everything already in the programs plus anything swapped or added before.
