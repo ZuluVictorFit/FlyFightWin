@@ -60,3 +60,4 @@
 - Rep types ask for reps, length (min, sec, meters, miles) and recovery, prefilled from that athlete's own programmed dose (`runDose`), and have "+ Add rep". Mile repeats log time and are saved in meters.
 - Added runs feed Running fitness and Easy runs (R reps and "other" are not charted, same as before). An added 2-mile trial counts as a trial for paces.
 - Checks: `tests/add-run.test.js`, `node tests/add-run-browser.js <backup.json>`.
+- The add form has an Exercise | Run switch. An open add or swap form closes when the day, week, tab or person changes, on restart, and after 5+ minutes away.

@@ -194,16 +194,17 @@ function exerciseHtml(s, e) {
 function formHtml(type, e) {
   const names = L.exerciseNames(store, blocks).map((n) => `<option value="${esc(n)}">`).join("");
   const sets = type === "add" ? `<label class="f">Sets<input id="fsets" inputmode="numeric" value="3"></label>` : "";
-  return `<div class="sheet"><h4>${type === "swap" ? `Swap ${esc(e.name.toLowerCase())} for` : "Add exercise"}</h4>
+  return `<div class="sheet"><h4>${type === "swap" ? `Swap ${esc(e.name.toLowerCase())} for` : "Add to today"}</h4>${type === "add" ? addSwitch("Exercise") : ""}
   <label class="f">Exercise<input id="fname" list="exnames" autocomplete="off" placeholder="Exercise name"></label><datalist id="exnames">${names}</datalist>
   ${sets ? `<div class="frow">${sets}</div>` : ""}<span class="f" style="margin-top:8px">Track</span><div class="fchk">${L.FIELDS.map(([k, l]) => `<label><input type="checkbox" name="ffield" value="${k}" ${["load", "reps", "rpe"].includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div>
   <p class="err" id="ferr"></p>
   <div class="frow"><button class="btn" data-act="form-cancel">Cancel</button><button class="btn solid" data-act="${type}-save" data-id="${esc(e?.id || "")}">${type === "swap" ? "Swap for today" : "Add to today"}</button></div>
   ${type === "swap" ? `<p class="hint">Only this session changes. The program stays the same.</p>` : ""}</div>`;
 }
+const addSwitch = (on) => `<div class="pseg">${[["add-open", "Exercise"], ["run-open", "Run"]].map(([a, l]) => `<button data-act="${a}" aria-pressed="${l === on}">${l}</button>`).join("")}</div>`;
 function runFormHtml() {
   const type = st.form.run, d = L.runDose(program, st.athlete, st.week, type);
-  return `<div class="sheet"><h4>Add run</h4>
+  return `<div class="sheet"><h4>Add to today</h4>${addSwitch("Run")}
   <label class="f">Type of run<select id="rtype">${Object.entries(L.RUN_TYPES).map(([k, t]) => `<option value="${k}"${k === type ? " selected" : ""}>${esc(t.label)}</option>`).join("")}</select></label>
   ${d ? `<div class="frow"><label class="f">Reps<input id="rsets" inputmode="numeric" value="${d[0]}"></label><label class="f">Each<input id="reach" inputmode="decimal" value="${d[1]}"></label><label class="f">Unit<select id="runit">${[["min", "min"], ["sec", "sec"], ["m", "meters"], ["mi", "miles"]].map(([k, l]) => `<option value="${k}"${k === d[2] ? " selected" : ""}>${l}</option>`).join("")}</select></label></div><label class="f" style="margin-top:8px">Recovery<input id="rrest" autocomplete="off" value="${esc(d[3])}"></label>` : `<p class="hint">Logs ${type === "trial" ? "your 2-mile time" : "distance, time"} and HR.</p>`}
   <p class="err" id="ferr"></p>
@@ -449,7 +450,7 @@ function modAction(b) {
   } else if (a === "add-set") upd((m) => { m.extra[id] = (m.extra[id] || 0) + 1; });
   render();
   if (a.endsWith("-open")) $("#fname")?.focus();
-  if (a === "run-open") $("#rtype")?.closest(".sheet").scrollIntoView({ block: "center" });
+  if (a === "run-open" || a === "add-open") $(".sheet .pseg")?.closest(".sheet").scrollIntoView({ block: "center" });
   return true;
 }
 function download(data, name) {
@@ -471,6 +472,7 @@ async function restore(file) {
     notify(`Restore failed: ${err.message}`, 8000);
   }
 }
+let hiddenAt = Infinity;
 function wire() {
   const app = $("#app");
   app.addEventListener("input", (ev) => {
@@ -491,7 +493,7 @@ function wire() {
     if (t.id === "restore1" || t.id === "restore2") return restore(t.files[0]);
     if (t.id === "rtype") { st.form = { type: "run", run: t.value }; render(); $("#rtype").closest(".sheet").scrollIntoView({ block: "center" }); return; }
     if (t.id === "syncwho") { sync.setPerson(t.value); t.blur(); return; }
-    if (t.id === "who") { flush(); st.athlete = t.value; render(); return; }
+    if (t.id === "who") { flush(); st.form = null; st.athlete = t.value; render(); return; }
     if (t.dataset.did) {
       const s = session(), e = s.exercises.find((x) => x.id === t.dataset.did);
       try { commit(L.markDone(store, program, s, e, t.checked, L.dateFor(store, block, s), baseSession())); } catch (err) { notify(err.message); }
@@ -548,9 +550,9 @@ function wire() {
     }
     if (b.dataset.act && modAction(b)) return;
     flush();
-    if (b.dataset.day) { st.day = b.dataset.day; render(); window.scrollTo(0, 0); }
-    else if (b.dataset.block) { jumpToToday(blocks.find((x) => x.id === b.dataset.block)); st.tab = "Today"; render(); window.scrollTo(0, 0); }
-    else if (b.dataset.wk) { st.week = Math.min(8, Math.max(1, st.week + Number(b.dataset.wk))); render(); window.scrollTo(0, 0); }
+    if (b.dataset.day) { st.form = null; st.day = b.dataset.day; render(); window.scrollTo(0, 0); }
+    else if (b.dataset.block) { st.form = null; jumpToToday(blocks.find((x) => x.id === b.dataset.block)); st.tab = "Today"; render(); window.scrollTo(0, 0); }
+    else if (b.dataset.wk) { st.form = null; st.week = Math.min(8, Math.max(1, st.week + Number(b.dataset.wk))); render(); window.scrollTo(0, 0); }
     else if (b.dataset.act === "export") download(store, `flyfightwin-${st.athlete}-${L.today()}.json`);
     else if (b.dataset.act === "sync-pair") pairPhone(b);
     else if (b.dataset.act === "sync-code") { st.newcode = true; render(); }
@@ -560,10 +562,12 @@ function wire() {
   $("#tabs").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
     if (!b) return;
-    flush(); st.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
+    flush(); st.form = null; st.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
   });
   addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") hiddenAt = Date.now();
+    else if (st.form && Date.now() - hiddenAt > 3e5) { st.form = null; render(); } // away 5+ minutes: back to the buttons
     if (document.visibilityState === "hidden") {
       flush();
       if (sync.view()?.waiting) sync.run();
@@ -593,7 +597,7 @@ async function boot() {
   else setBlock(keep.id);
   if (!saved.athlete && !localStorage.getItem(RESUME)) jumpToToday(active);
   if (!plannedSession()) Object.assign(st, { week: 1, day: "Monday" });
-  delete st.newcode;
+  delete st.newcode; delete st.form; // an open add/swap form never survives a restart
   wire();
   render();
   sync.run();

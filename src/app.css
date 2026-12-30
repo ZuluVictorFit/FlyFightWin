@@ -57,6 +57,7 @@ a{color:var(--gold)}
 .pseg{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px;margin:8px 0 14px}
 .pseg button{flex:1;background:none;border:0;color:var(--ink);font-size:.85rem;padding:9px 0;border-radius:99px;min-height:38px}
 .pseg button[aria-pressed=true]{background:var(--slate);color:var(--gold)}
+.sheet .pseg{margin:0 0 12px}.sheet .pseg button[aria-pressed=true]{background:var(--gold);color:var(--navy);font-weight:600}
 .pcard{background:var(--slate);border-radius:12px;padding:14px 12px 10px;margin-bottom:12px}
 .pcard h3{margin:0;font-size:1rem;font-weight:600}
 .pst{display:flex;gap:14px;margin:8px 0 6px;flex-wrap:wrap}

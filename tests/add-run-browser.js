@@ -11,6 +11,13 @@ const before = await logs();
 await p.evaluate(() => localStorage.setItem("flyfightwin.resume", JSON.stringify({ athlete: "z", tab: "Today", block: "athletic-strength-8", week: 7, day: "Wednesday", at: "2099-01-01" })));
 await p.reload(); await p.waitForSelector("h1");
 await p.check("#different");
+// the switch swaps forms in place; an open form does not survive a restart or a day change
+await p.click('[data-act="add-open"]'); assert.equal(await p.locator("#fname").count(), 1);
+await p.screenshot({ path: "/tmp/shots/add-switch.png" });
+await p.locator('.sheet [data-act="run-open"]').click(); assert.equal(await p.locator("#rtype").count(), 1);
+await p.locator('.sheet [data-act="add-open"]').click(); assert.equal(await p.locator("#fname").count(), 1);
+await p.reload(); await p.waitForSelector("h1"); assert.equal(await p.locator(".sheet").count(), 0);
+await p.click('[data-act="add-open"]'); await p.click('[data-day="Thursday"]'); await p.click('[data-day="Wednesday"]'); assert.equal(await p.locator(".sheet").count(), 0);
 await p.click('[data-act="run-open"]');
 await p.selectOption("#rtype", "interval");
 await p.screenshot({ path: "/tmp/shots/run-form.png" });
